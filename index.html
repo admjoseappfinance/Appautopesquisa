@@ -238,7 +238,7 @@
 
   </main>
 
-  <!-- Modal Comparação / Visualização de Imagem da Peça -->
+  <!-- Modal Ampliar / Google Imagens -->
   <div id="partPreviewModal" class="fixed inset-0 z-50 hidden">
     <div onclick="closePartPreview()" class="fixed inset-0 bg-black/85 backdrop-blur-sm"></div>
     <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
@@ -397,6 +397,7 @@
     let selectedCategory = 'Todas';
     let lastQueryPayload = null;
     let quoteList = JSON.parse(localStorage.getItem('j_auto_quote') || '[]');
+    const imageCache = {};
 
     updateQuoteBadge();
     updateApiStatusUI();
@@ -469,7 +470,7 @@
       }
 
       lastQueryPayload = { brand, model, year, engine, part };
-      const cacheKey = 'j_auto_cache_v2_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      const cacheKey = 'j_auto_cache_v3_' + JSON.stringify(lastQueryPayload).toLowerCase();
 
       const cachedData = localStorage.getItem(cacheKey);
       if (cachedData) {
@@ -488,7 +489,7 @@
     async function forceRefreshSearch() {
       if (!lastQueryPayload) return;
       const apiKey = getApiKey();
-      const cacheKey = 'j_auto_cache_v2_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      const cacheKey = 'j_auto_cache_v3_' + JSON.stringify(lastQueryPayload).toLowerCase();
       await fetchFromAI(lastQueryPayload, cacheKey, apiKey);
     }
 
@@ -662,7 +663,8 @@ Sua missão:
         return;
       }
 
-      grid.innerHTML = filtered.map((part) => {
+      grid.innerHTML = filtered.map((part, idx) => {
+        const cardImgId = `cardImg_${idx}_${Math.random().toString(36).slice(2, 7)}`;
         const codesHtml = part.codes.map(c => `
           <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800/90 rounded-lg px-2.5 py-1.5">
             <div class="min-w-0 pr-2">
@@ -679,6 +681,8 @@ Sua missão:
         `).join('');
 
         const safePartJson = encodeURIComponent(JSON.stringify(part));
+        const vehicle = document.getElementById('vehicleTitle').textContent || '';
+        const googleImgUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${part.imageQuery || part.name} ${vehicle}`.trim())}`;
 
         return `
           <article class="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
@@ -687,22 +691,26 @@ Sua missão:
                 <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-zinc-800 text-zinc-300 border border-zinc-700/70">
                   ${escapeHtml(part.category)}
                 </span>
-                <div class="flex items-center gap-1.5">
-                  <button onclick="openPartPreview('${safePartJson}')"
-                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition cursor-pointer" title="Comparar foto/esquema da peça">
-                    <svg class="w-3.5 h-3.5 text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
-                    </svg>
-                    <span>Foto</span>
-                  </button>
-                  <button onclick="addToQuote('${safePartJson}')"
-                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500 text-brand-400 hover:text-white text-xs font-semibold border border-brand-500/30 transition cursor-pointer">
-                    + Lista
-                  </button>
-                </div>
+                <button onclick="addToQuote('${safePartJson}')"
+                  class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500 text-brand-400 hover:text-white text-xs font-semibold border border-brand-500/30 transition cursor-pointer">
+                  + Lista
+                </button>
               </div>
               <h4 class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">${escapeHtml(part.name)}</h4>
               <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(part.application)}</p>
+
+              <!-- Imagem visível direto no card sem abrir nada -->
+              <div id="${cardImgId}" onclick="openPartPreview('${safePartJson}')"
+                class="mt-3 bg-zinc-950 border border-zinc-800/90 hover:border-brand-500/40 rounded-xl p-2.5 h-32 flex items-center justify-center relative overflow-hidden cursor-pointer transition" title="Toque para ampliar ou ver no Google Imagens">
+                <div class="flex items-center gap-2 text-xs text-zinc-500">
+                  <span class="w-4 h-4 border-2 border-zinc-700 border-t-brand-500 rounded-full animate-spin"></span>
+                  <span>Carregando imagem...</span>
+                </div>
+              </div>
+              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-500 px-0.5">
+                <span>Toque na foto para ampliar</span>
+                <a href="${googleImgUrl}" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:underline">Google Imagens ↗</a>
+              </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
@@ -711,11 +719,78 @@ Sua missão:
           </article>
         `;
       }).join('');
+
+      filtered.forEach((part, idx) => {
+        const nodes = document.querySelectorAll(`[id^="cardImg_${idx}_"]`);
+        const targetEl = nodes[nodes.length - 1];
+        if (targetEl) {
+          loadInlinePartImage(targetEl, part);
+        }
+      });
     }
 
     // =========================================================================
-    // VISUALIZAÇÃO / COMPARAÇÃO DA PEÇA PARA O MECÂNICO
+    // IMAGEM DIRETA NO CARD + MODAL DE AMPLIAÇÃO
     // =========================================================================
+    async function findPartImageUrl(part) {
+      const key = (part.imageQuery || part.name || '').toLowerCase().trim();
+      if (!key) return null;
+      if (Object.prototype.hasOwnProperty.call(imageCache, key)) {
+        return imageCache[key];
+      }
+
+      try {
+        const searchTerms = encodeURIComponent(part.imageQuery || part.name);
+        const wikiUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=${searchTerms}&format=json&origin=*&srlimit=3`;
+        const res = await fetch(wikiUrl);
+        const json = await res.json();
+        const pages = json?.query?.search || [];
+
+        for (const item of pages) {
+          const title = encodeURIComponent(item.title);
+          const infoUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${title}&prop=imageinfo&iiprop=url&format=json&origin=*`;
+          const infoRes = await fetch(infoUrl);
+          const infoJson = await infoRes.json();
+          const pageObj = Object.values(infoJson?.query?.pages || {})[0];
+          const imgUrl = pageObj?.imageinfo?.[0]?.url;
+
+          if (imgUrl && /\.(jpg|jpeg|png|webp)$/i.test(imgUrl)) {
+            imageCache[key] = imgUrl;
+            return imgUrl;
+          }
+        }
+      } catch (e) {}
+
+      imageCache[key] = null;
+      return null;
+    }
+
+    async function loadInlinePartImage(container, part) {
+      const imgUrl = await findPartImageUrl(part);
+      if (!container.isConnected) return;
+
+      if (imgUrl) {
+        container.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(part.name)}" loading="lazy" class="max-h-full w-auto object-contain rounded-lg" onerror="this.parentElement.innerHTML = getInlineSchematicHtml()" />`;
+      } else {
+        container.innerHTML = getInlineSchematicHtml();
+      }
+    }
+
+    function getInlineSchematicHtml() {
+      return `
+        <div class="flex flex-col items-center justify-center text-center gap-1 py-1">
+          <svg class="w-16 h-11 text-brand-400" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4">
+            <rect x="14" y="16" width="92" height="48" rx="10" class="stroke-zinc-700 fill-zinc-900" />
+            <circle cx="38" cy="40" r="11" class="stroke-brand-400" />
+            <circle cx="38" cy="40" r="3.5" class="fill-brand-400" />
+            <path d="M49 40 H78" stroke-linecap="round" />
+            <circle cx="84" cy="40" r="8" class="stroke-zinc-400" />
+          </svg>
+          <span class="text-[11px] text-zinc-400">Esquema de referência • Toque p/ ver mais</span>
+        </div>
+      `;
+    }
+
     async function openPartPreview(encodedPart) {
       const part = JSON.parse(decodeURIComponent(encodedPart));
       const vehicle = document.getElementById('vehicleTitle').textContent || '';
@@ -735,39 +810,20 @@ Sua missão:
       fallbackEl.classList.remove('hidden');
       fallbackEl.innerHTML = `
         <div class="w-7 h-7 border-2 border-zinc-700 border-t-brand-500 rounded-full animate-spin"></div>
-        <span class="text-xs text-zinc-400">Buscando foto de referência...</span>
+        <span class="text-xs text-zinc-400">Carregando visualização ampliada...</span>
       `;
 
       document.getElementById('partPreviewModal').classList.remove('hidden');
 
-      // Busca foto real no Wikimedia Commons (sem exigir chave extra)
-      try {
-        const searchTerms = encodeURIComponent(part.imageQuery || part.name);
-        const wikiUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=${searchTerms}&format=json&origin=*&srlimit=3`;
-        const res = await fetch(wikiUrl);
-        const json = await res.json();
-        const pages = json?.query?.search || [];
-
-        for (const item of pages) {
-          const title = encodeURIComponent(item.title);
-          const infoUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${title}&prop=imageinfo&iiprop=url&format=json&origin=*`;
-          const infoRes = await fetch(infoUrl);
-          const infoJson = await infoRes.json();
-          const pageObj = Object.values(infoJson?.query?.pages || {})[0];
-          const imgUrl = pageObj?.imageinfo?.[0]?.url;
-
-          if (imgUrl && /\.(jpg|jpeg|png|webp)$/i.test(imgUrl)) {
-            imgEl.onload = () => {
-              fallbackEl.classList.add('hidden');
-              imgEl.classList.remove('hidden');
-            };
-            imgEl.onerror = () => renderTechnicalSchematic(fallbackEl, part);
-            imgEl.src = imgUrl;
-            return;
-          }
-        }
-        renderTechnicalSchematic(fallbackEl, part);
-      } catch (e) {
+      const imgUrl = await findPartImageUrl(part);
+      if (imgUrl) {
+        imgEl.onload = () => {
+          fallbackEl.classList.add('hidden');
+          imgEl.classList.remove('hidden');
+        };
+        imgEl.onerror = () => renderTechnicalSchematic(fallbackEl, part);
+        imgEl.src = imgUrl;
+      } else {
         renderTechnicalSchematic(fallbackEl, part);
       }
     }
