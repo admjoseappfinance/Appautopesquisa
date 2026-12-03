@@ -60,7 +60,7 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">
             J <span class="text-brand-500">auto pesquisa</span>
           </h1>
-          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Turbo IA • Códigos Cruzados & Compatibilidade</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Turbo IA • Câmera & Códigos Cruzados</p>
         </div>
       </div>
 
@@ -101,15 +101,48 @@
     <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-sm sm:text-base font-bold text-white">Buscar Peças, Códigos Cruzados e Veículos Compatíveis</h2>
-          <p class="text-xs text-zinc-400">Pesquise por código (ex: <em>3144</em>), apelido popular (<em>cebolinha, morceguinho</em>) ou veículo.</p>
+          <h2 class="text-sm sm:text-base font-bold text-white">Pesquisar por Câmera, Código ou Veículo</h2>
+          <p class="text-xs text-zinc-400">Tire uma foto da peça (sozinha ou junto com dados do carro), digite um código (<em>3144</em>) ou apelido popular.</p>
         </div>
         <button type="button" onclick="clearForm()" class="text-xs text-zinc-400 hover:text-brand-400 transition cursor-pointer">
-          Limpar
+          Limpar tudo
         </button>
       </div>
 
       <form id="searchForm" onsubmit="handleSearch(event)" class="space-y-3">
+        <!-- Input oculto da Câmera -->
+        <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="handlePhotoSelected(event)" class="hidden" />
+
+        <!-- Bloco de Câmera / Foto Anexada -->
+        <div class="bg-zinc-950/90 border border-zinc-800 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div id="photoThumbBox" class="w-14 h-14 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center overflow-hidden shrink-0">
+              <svg class="w-6 h-6 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <p id="photoStatusTitle" class="text-xs sm:text-sm font-bold text-white truncate">Nenhuma foto anexada</p>
+              <p id="photoStatusDesc" class="text-[11px] text-zinc-400">Você pode pesquisar apenas com a foto ou adicionar marca, ano, motor ou observação.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button type="button" onclick="openCamera()"
+              class="flex-1 sm:flex-initial flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-brand-500/15 hover:bg-brand-500 text-brand-400 hover:text-white border border-brand-500/40 text-xs font-bold transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+              </svg>
+              <span>Tirar Foto</span>
+            </button>
+            <button type="button" id="removePhotoBtn" onclick="removePhoto()" class="hidden px-2.5 py-2 rounded-xl bg-zinc-800 hover:bg-red-950 text-zinc-300 hover:text-red-300 border border-zinc-700 text-xs font-semibold transition cursor-pointer">
+              Remover
+            </button>
+          </div>
+        </div>
+
         <!-- Linha 1: Marca, Modelo, Ano, Motor -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div>
@@ -143,11 +176,11 @@
           </div>
         </div>
 
-        <!-- Linha 2: Código de Fabricante / Peça / Apelido + Botão -->
+        <!-- Linha 2: Código de Fabricante / Peça / Apelido ou Dica da Foto + Botão -->
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="flex-1">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Código de Fabricante, Peça ou Apelido Popular</label>
-            <input type="text" id="inputPart" placeholder="Ex: 3144, Sampel 3144, morceguinho, cebolinha do óleo, NGK BKR6E..."
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Código, Peça, Apelido ou Dica sobre a Foto</label>
+            <input type="text" id="inputPart" placeholder="Ex: 3144, morceguinho, cebolinha, ou dica: 'da roda traseira / 2 pinos'..."
               class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
           </div>
 
@@ -188,7 +221,7 @@
     <!-- Carregando -->
     <div id="loadingState" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-3">
       <div class="w-10 h-10 border-4 border-zinc-800 border-t-brand-500 rounded-full animate-spin"></div>
-      <p class="text-sm font-semibold text-white">Buscando códigos, compatibilidade e peças...</p>
+      <p id="loadingText" class="text-sm font-semibold text-white">Analisando peça e buscando códigos...</p>
     </div>
 
     <!-- Erro -->
@@ -199,7 +232,7 @@
 
     <!-- Resultados -->
     <section id="resultsSection" class="hidden space-y-4">
-      <!-- Resumo do Veículo / Código -->
+      <!-- Resumo do Veículo / Código / Foto -->
       <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
@@ -237,43 +270,6 @@
     </section>
 
   </main>
-
-  <!-- Modal Ampliar / Google Imagens -->
-  <div id="partPreviewModal" class="fixed inset-0 z-50 hidden">
-    <div onclick="closePartPreview()" class="fixed inset-0 bg-black/85 backdrop-blur-sm"></div>
-    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
-      <div class="w-full max-w-lg bg-zinc-900 border border-zinc-700 rounded-2xl p-4 sm:p-5 shadow-2xl pointer-events-auto space-y-3">
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <span id="previewCategory" class="text-[10px] font-bold uppercase text-brand-400"></span>
-            <h3 id="previewTitle" class="text-base font-bold text-white leading-snug"></h3>
-            <p id="previewApp" class="text-xs text-zinc-400 mt-0.5"></p>
-            <p id="previewCars" class="text-xs text-emerald-300/90 mt-1"></p>
-          </div>
-          <button onclick="closePartPreview()" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer">✕</button>
-        </div>
-
-        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col items-center justify-center min-h-[220px] relative overflow-hidden">
-          <img id="previewImg" alt="Referência visual da peça" class="max-h-64 w-auto object-contain rounded-lg hidden" />
-          <div id="previewFallback" class="w-full flex flex-col items-center justify-center text-center space-y-2 py-4"></div>
-        </div>
-
-        <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 leading-relaxed">
-          <strong>Conferência na bancada:</strong> compare formato, furação, estrias/rosca e lado de aplicação com a peça velha antes de fechar a compra.
-        </p>
-
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <a id="previewGoogleImagesLink" href="#" target="_blank" rel="noopener noreferrer"
-            class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 border border-zinc-700 transition">
-            Abrir fotos no Google ↗
-          </a>
-          <button onclick="closePartPreview()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition cursor-pointer">
-            Fechar
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- Modal de Configuração da Chave API -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden">
@@ -390,15 +386,16 @@
     }
 
     // =========================================================================
-    // CONFIGURAÇÃO DA API E LÓGICA DO CATÁLOGO
+    // CONFIGURAÇÃO DA API, CÂMERA E LÓGICA DO CATÁLOGO
     // =========================================================================
     const CHAVE_API_FIXA = ""; 
 
     let currentParts = [];
     let selectedCategory = 'Todas';
     let lastQueryPayload = null;
+    let capturedPhotoBase64 = null;
+    let capturedPhotoMime = 'image/jpeg';
     let quoteList = JSON.parse(localStorage.getItem('j_auto_quote') || '[]');
-    const imageCache = {};
 
     updateQuoteBadge();
     updateApiStatusUI();
@@ -434,6 +431,67 @@
       showToast('Chave API salva com sucesso!');
     }
 
+    function openCamera() {
+      document.getElementById('cameraInput').click();
+    }
+
+    function handlePhotoSelected(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+          // Redimensiona para no máximo 1024px para envio rápido na API
+          const maxDim = 1024;
+          let width = img.width;
+          let height = img.height;
+          if (width > maxDim || height > maxDim) {
+            if (width > height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          capturedPhotoBase64 = dataUrl.split(',')[1];
+          capturedPhotoMime = 'image/jpeg';
+
+          document.getElementById('photoThumbBox').innerHTML =
+            `<img src="${dataUrl}" alt="Foto da peça" class="w-full h-full object-cover" />`;
+          document.getElementById('photoStatusTitle').textContent = 'Foto da peça pronta';
+          document.getElementById('photoStatusDesc').textContent = 'Clique em Pesquisar (sozinha ou junto com os campos abaixo).';
+          document.getElementById('removePhotoBtn').classList.remove('hidden');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removePhoto() {
+      capturedPhotoBase64 = null;
+      document.getElementById('cameraInput').value = '';
+      document.getElementById('photoThumbBox').innerHTML = `
+        <svg class="w-6 h-6 text-zinc-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6.827 6.175A2.31 2.31 0 015.186 7.23c-.38.054-.757.112-1.134.175C2.999 7.58 2.25 8.507 2.25 9.574V18a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9.574c0-1.067-.75-1.994-1.802-2.169a47.865 47.865 0 00-1.134-.175 2.31 2.31 0 01-1.64-1.055l-.822-1.316a2.192 2.192 0 00-1.736-1.039 48.774 48.774 0 00-5.232 0 2.192 2.192 0 00-1.736 1.039l-.821 1.316z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 12.75a4.5 4.5 0 11-9 0 4.5 4.5 0 019 0z" />
+        </svg>
+      `;
+      document.getElementById('photoStatusTitle').textContent = 'Nenhuma foto anexada';
+      document.getElementById('photoStatusDesc').textContent = 'Você pode pesquisar apenas com a foto ou adicionar marca, ano, motor ou observação.';
+      document.getElementById('removePhotoBtn').classList.add('hidden');
+    }
+
     function fillExample(brand, model, year, engine, part) {
       document.getElementById('inputBrand').value = brand;
       document.getElementById('inputModel').value = model;
@@ -447,6 +505,7 @@
       ['inputBrand', 'inputModel', 'inputYear', 'inputEngine', 'inputPart'].forEach(id => {
         document.getElementById(id).value = '';
       });
+      removePhoto();
     }
 
     async function handleSearch(e) {
@@ -458,8 +517,8 @@
       const engine = document.getElementById('inputEngine').value.trim();
       const part = document.getElementById('inputPart').value.trim();
 
-      if (!brand && !model && !year && !engine && !part) {
-        showToast('Preencha pelo menos um campo.');
+      if (!brand && !model && !year && !engine && !part && !capturedPhotoBase64) {
+        showToast('Tire uma foto ou preencha pelo menos um campo.');
         return;
       }
 
@@ -470,17 +529,31 @@
         return;
       }
 
-      lastQueryPayload = { brand, model, year, engine, part };
-      const cacheKey = 'j_auto_cache_v5_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      const hasPhoto = !!capturedPhotoBase64;
+      lastQueryPayload = {
+        brand,
+        model,
+        year,
+        engine,
+        part,
+        photoBase64: capturedPhotoBase64,
+        photoMime: capturedPhotoMime
+      };
 
-      const cachedData = localStorage.getItem(cacheKey);
-      if (cachedData) {
-        try {
-          const parsed = JSON.parse(cachedData);
-          renderResults(parsed, true);
-          return;
-        } catch (err) {
-          localStorage.removeItem(cacheKey);
+      const cacheKey = hasPhoto
+        ? null
+        : 'j_auto_cache_v6_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
+
+      if (cacheKey) {
+        const cachedData = localStorage.getItem(cacheKey);
+        if (cachedData) {
+          try {
+            const parsed = JSON.parse(cachedData);
+            renderResults(parsed, true);
+            return;
+          } catch (err) {
+            localStorage.removeItem(cacheKey);
+          }
         }
       }
 
@@ -490,47 +563,61 @@
     async function forceRefreshSearch() {
       if (!lastQueryPayload) return;
       const apiKey = getApiKey();
-      const cacheKey = 'j_auto_cache_v5_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      const cacheKey = lastQueryPayload.photoBase64
+        ? null
+        : 'j_auto_cache_v6_' + JSON.stringify({
+            brand: lastQueryPayload.brand,
+            model: lastQueryPayload.model,
+            year: lastQueryPayload.year,
+            engine: lastQueryPayload.engine,
+            part: lastQueryPayload.part
+          }).toLowerCase();
       await fetchFromAI(lastQueryPayload, cacheKey, apiKey);
     }
 
     async function fetchFromAI(payload, cacheKey, apiKey) {
+      document.getElementById('loadingText').textContent = payload.photoBase64
+        ? 'Identificando peça pela foto e buscando códigos...'
+        : 'Buscando códigos, compatibilidade e peças...';
       document.getElementById('loadingState').classList.remove('hidden');
       document.getElementById('resultsSection').classList.add('hidden');
       document.getElementById('errorState').classList.add('hidden');
       document.getElementById('searchBtn').disabled = true;
 
-      const userQuery = [
+      const infoLines = [
         payload.brand && `Marca do veículo: ${payload.brand}`,
         payload.model && `Modelo: ${payload.model}`,
         payload.year && `Ano: ${payload.year}`,
         payload.engine && `Motor: ${payload.engine}`,
-        payload.part && `Código de fabricante / Peça / Apelido: ${payload.part}`
-      ].filter(Boolean).join(' | ');
+        payload.part && `Código / Peça / Apelido / Observação: ${payload.part}`
+      ].filter(Boolean);
 
-      const systemPrompt = `Você é o motor de busca ultrarrápido de códigos cruzados, compatibilidade veicular e peças do catálogo brasileiro "J auto pesquisa".
+      const promptText = payload.photoBase64
+        ? `Analise a foto da peça enviada e combine com as informações informadas pelo usuário (se houver):\n${infoLines.length ? infoLines.join('\n') : 'Nenhuma informação extra informada — identifique a peça apenas pela foto.'}`
+        : `Pesquisa: ${infoLines.join(' | ')}`;
+
+      const systemPrompt = `Você é o motor de busca ultrarrápido de peças, visão por câmera e códigos cruzados do catálogo brasileiro "J auto pesquisa".
 Sua missão:
-1. BUSCA POR CÓDIGO DE FABRICANTE (CROSS-REFERENCE): Se o usuário informar um código de peça de qualquer marca (ex: "3144" da Sampel para bucha de bandeja, "BKR6E" da NGK, "VKJC..." da SKF, etc.), identifique exatamente qual peça e aplicação esse código representa e liste os códigos correspondentes/equivalentes de OUTRAS marcas líderes do mercado brasileiro (incluindo Sampel, Mobensani, Nakata, Axios, Cofap, Monroe, TRW, Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, SKF, NSK, Denso, Magneti Marelli, MTE-Thomson, Gauss, Original OEM).
-2. CARROS / VEÍCULOS COMPATÍVEIS: Em TODA peça encontrada — seja por código, nome, apelido ou modelo — preencha obrigatoriamente "compatibleVehicles" com os carros, motos ou utilitários compatíveis com aquela peça (ex: "Fiat Uno, Palio, Siena, Strada (1996–2016) - Motor Fire/Fiasa").
-3. VOCABULÁRIO POPULAR DE OFICINA: Interprete com precisão gírias e apelidos de mecânicos do Brasil e traduza para o nome técnico correto da peça (ex: "morceguinho" = suporte tensor/braço oscilante Fiat; "cebolinha do óleo" = interruptor de pressão de óleo; "cebolão" = interruptor térmico radiador; "cachimbo" = supressor de vela; "burrinho de freio" = cilindro de roda/mestre; "pivo" = pivô de suspensão; "bieleta" = haste estabilizadora; "homocinética/bolachão" = junta homocinética; "trizeta" = cruzeta semieixo; "sonda" = sensor de oxigênio; "atuador" = cilindro escravo/atuador de embreagem; "kit relação" = coroa, pinhão e corrente).
-4. IMAGEM DE REFERÊNCIA: Inclua em cada peça um "imageQuery" curto e limpo para o mecânico comparar visualmente a peça.
+1. IDENTIFICAÇÃO POR FOTO + TEXTO: Quando uma foto da peça for enviada, examine formato, conectores, pinos, furação, buchas, roscas, estrias, desgaste e qualquer marcação visível, combinando com as informações extras que o usuário escrever (marca, modelo, ano, motor, posição ou dica).
+2. BUSCA POR CÓDIGO DE FABRICANTE (CROSS-REFERENCE): Se o usuário informar um código de peça de qualquer marca (ex: "3144" da Sampel), identifique a peça e traga os códigos equivalentes de outras marcas líderes do mercado brasileiro (Sampel, Mobensani, Nakata, Axios, Cofap, Monroe, TRW, Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, SKF, NSK, Denso, Magneti Marelli, MTE-Thomson, Gauss, Original OEM).
+3. CARROS / VEÍCULOS COMPATÍVEIS: Em TODA peça encontrada, preencha "compatibleVehicles" com os carros, motos ou utilitários compatíveis e anos/motores.
+4. VOCABULÁRIO POPULAR DE OFICINA: Traduza gírias e apelidos populares (ex: "morceguinho", "cebolinha do óleo", "cebolão", "cachimbo", "burrinho de freio", "pivo", "bieleta", "trizeta", "atuador", "kit relação") para o nome técnico correto.
 5. Seja conciso e direto para resposta rápida. Nunca invente códigos falsos.`;
 
       const schema = {
         type: "OBJECT",
         properties: {
-          vehicleSummary: { type: "STRING", description: "Peça/código identificado e veículos compatíveis principais" },
-          technicalNotes: { type: "STRING", description: "Nota curta de compatibilidade, equivalência e motorização" },
+          vehicleSummary: { type: "STRING", description: "Peça identificada na foto/código/busca e aplicação principal" },
+          technicalNotes: { type: "STRING", description: "Detalhes visuais observados na foto, compatibilidade e equivalências" },
           parts: {
             type: "ARRAY",
             items: {
               type: "OBJECT",
               properties: {
-                name: { type: "STRING", description: "Nome técnico + (nome popular ou código de origem se aplicável)" },
+                name: { type: "STRING", description: "Nome técnico + (nome popular ou código se aplicável)" },
                 category: { type: "STRING", description: "Ex: Suspensão, Motor, Freios, Filtros, Ignição, Elétrica, Transmissão" },
                 application: { type: "STRING", description: "Aplicação direta (ex: Dianteiro Esquerdo, Motor Fire 1.0 8V)" },
                 compatibleVehicles: { type: "STRING", description: "Lista resumida dos carros/motos compatíveis e anos/motores" },
-                imageQuery: { type: "STRING", description: "Termo curto de busca visual da peça" },
                 codes: {
                   type: "ARRAY",
                   items: {
@@ -543,12 +630,22 @@ Sua missão:
                   }
                 }
               },
-              required: ["name", "category", "application", "compatibleVehicles", "imageQuery", "codes"]
+              required: ["name", "category", "application", "compatibleVehicles", "codes"]
             }
           }
         },
         required: ["vehicleSummary", "technicalNotes", "parts"]
       };
+
+      const userParts = [{ text: promptText }];
+      if (payload.photoBase64) {
+        userParts.push({
+          inlineData: {
+            mimeType: payload.photoMime || 'image/jpeg',
+            data: payload.photoBase64
+          }
+        });
+      }
 
       try {
         const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`;
@@ -561,7 +658,7 @@ Sua missão:
           },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: `Pesquisa: ${userQuery}` }] }],
+            contents: [{ role: 'user', parts: userParts }],
             generationConfig: {
               temperature: 0.1,
               responseMimeType: "application/json",
@@ -580,7 +677,9 @@ Sua missão:
 
         const parsed = JSON.parse(rawText);
         
-        try { localStorage.setItem(cacheKey, JSON.stringify(parsed)); } catch (e) {}
+        if (cacheKey) {
+          try { localStorage.setItem(cacheKey, JSON.stringify(parsed)); } catch (e) {}
+        }
 
         renderResults(parsed, false);
 
@@ -666,8 +765,7 @@ Sua missão:
         return;
       }
 
-      grid.innerHTML = filtered.map((part, idx) => {
-        const cardImgId = `cardImg_${idx}_${Math.random().toString(36).slice(2, 7)}`;
+      grid.innerHTML = filtered.map((part) => {
         const codesHtml = part.codes.map(c => `
           <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800/90 rounded-lg px-2.5 py-1.5">
             <div class="min-w-0 pr-2">
@@ -684,8 +782,6 @@ Sua missão:
         `).join('');
 
         const safePartJson = encodeURIComponent(JSON.stringify(part));
-        const vehicle = document.getElementById('vehicleTitle').textContent || '';
-        const googleImgUrl = `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(`${part.imageQuery || part.name} ${vehicle}`.trim())}`;
 
         return `
           <article class="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
@@ -702,23 +798,9 @@ Sua missão:
               <h4 class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">${escapeHtml(part.name)}</h4>
               <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(part.application)}</p>
 
-              <!-- Veículos compatíveis com a peça -->
               <div class="mt-2 bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-2.5 py-2">
                 <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">Carros / Veículos Compatíveis</span>
                 <p class="text-xs text-zinc-300 mt-0.5 leading-snug">${escapeHtml(part.compatibleVehicles || 'Consulte aplicação do fabricante')}</p>
-              </div>
-
-              <!-- Imagem visível direto no card sem abrir nada -->
-              <div id="${cardImgId}" onclick="openPartPreview('${safePartJson}')"
-                class="mt-3 bg-zinc-950 border border-zinc-800/90 hover:border-brand-500/40 rounded-xl p-2.5 h-32 flex items-center justify-center relative overflow-hidden cursor-pointer transition" title="Toque para ampliar ou ver no Google Imagens">
-                <div class="flex items-center gap-2 text-xs text-zinc-500">
-                  <span class="w-4 h-4 border-2 border-zinc-700 border-t-brand-500 rounded-full animate-spin"></span>
-                  <span>Carregando imagem...</span>
-                </div>
-              </div>
-              <div class="mt-1 flex items-center justify-between text-[11px] text-zinc-500 px-0.5">
-                <span>Toque na foto para ampliar</span>
-                <a href="${googleImgUrl}" target="_blank" rel="noopener noreferrer" class="text-brand-400 hover:underline">Google Imagens ↗</a>
               </div>
             </div>
 
@@ -728,133 +810,6 @@ Sua missão:
           </article>
         `;
       }).join('');
-
-      filtered.forEach((part, idx) => {
-        const nodes = document.querySelectorAll(`[id^="cardImg_${idx}_"]`);
-        const targetEl = nodes[nodes.length - 1];
-        if (targetEl) {
-          loadInlinePartImage(targetEl, part);
-        }
-      });
-    }
-
-    // =========================================================================
-    // IMAGEM DIRETA NO CARD + MODAL DE AMPLIAÇÃO
-    // =========================================================================
-    async function findPartImageUrl(part) {
-      const key = (part.imageQuery || part.name || '').toLowerCase().trim();
-      if (!key) return null;
-      if (Object.prototype.hasOwnProperty.call(imageCache, key)) {
-        return imageCache[key];
-      }
-
-      try {
-        const searchTerms = encodeURIComponent(part.imageQuery || part.name);
-        const wikiUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=${searchTerms}&format=json&origin=*&srlimit=3`;
-        const res = await fetch(wikiUrl);
-        const json = await res.json();
-        const pages = json?.query?.search || [];
-
-        for (const item of pages) {
-          const title = encodeURIComponent(item.title);
-          const infoUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${title}&prop=imageinfo&iiprop=url&format=json&origin=*`;
-          const infoRes = await fetch(infoUrl);
-          const infoJson = await infoRes.json();
-          const pageObj = Object.values(infoJson?.query?.pages || {})[0];
-          const imgUrl = pageObj?.imageinfo?.[0]?.url;
-
-          if (imgUrl && /\.(jpg|jpeg|png|webp)$/i.test(imgUrl)) {
-            imageCache[key] = imgUrl;
-            return imgUrl;
-          }
-        }
-      } catch (e) {}
-
-      imageCache[key] = null;
-      return null;
-    }
-
-    async function loadInlinePartImage(container, part) {
-      const imgUrl = await findPartImageUrl(part);
-      if (!container.isConnected) return;
-
-      if (imgUrl) {
-        container.innerHTML = `<img src="${escapeHtml(imgUrl)}" alt="${escapeHtml(part.name)}" loading="lazy" class="max-h-full w-auto object-contain rounded-lg" onerror="this.parentElement.innerHTML = getInlineSchematicHtml()" />`;
-      } else {
-        container.innerHTML = getInlineSchematicHtml();
-      }
-    }
-
-    function getInlineSchematicHtml() {
-      return `
-        <div class="flex flex-col items-center justify-center text-center gap-1 py-1">
-          <svg class="w-16 h-11 text-brand-400" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.4">
-            <rect x="14" y="16" width="92" height="48" rx="10" class="stroke-zinc-700 fill-zinc-900" />
-            <circle cx="38" cy="40" r="11" class="stroke-brand-400" />
-            <circle cx="38" cy="40" r="3.5" class="fill-brand-400" />
-            <path d="M49 40 H78" stroke-linecap="round" />
-            <circle cx="84" cy="40" r="8" class="stroke-zinc-400" />
-          </svg>
-          <span class="text-[11px] text-zinc-400">Esquema de referência • Toque p/ ver mais</span>
-        </div>
-      `;
-    }
-
-    async function openPartPreview(encodedPart) {
-      const part = JSON.parse(decodeURIComponent(encodedPart));
-      const vehicle = document.getElementById('vehicleTitle').textContent || '';
-      const queryText = `${part.imageQuery || part.name} ${vehicle}`.trim();
-
-      document.getElementById('previewCategory').textContent = part.category || 'Peça';
-      document.getElementById('previewTitle').textContent = part.name || '';
-      document.getElementById('previewApp').textContent = part.application || '';
-      document.getElementById('previewCars').textContent = part.compatibleVehicles ? `Compatível com: ${part.compatibleVehicles}` : '';
-      document.getElementById('previewGoogleImagesLink').href =
-        `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(queryText)}`;
-
-      const imgEl = document.getElementById('previewImg');
-      const fallbackEl = document.getElementById('previewFallback');
-
-      imgEl.classList.add('hidden');
-      imgEl.removeAttribute('src');
-      fallbackEl.classList.remove('hidden');
-      fallbackEl.innerHTML = `
-        <div class="w-7 h-7 border-2 border-zinc-700 border-t-brand-500 rounded-full animate-spin"></div>
-        <span class="text-xs text-zinc-400">Carregando visualização ampliada...</span>
-      `;
-
-      document.getElementById('partPreviewModal').classList.remove('hidden');
-
-      const imgUrl = await findPartImageUrl(part);
-      if (imgUrl) {
-        imgEl.onload = () => {
-          fallbackEl.classList.add('hidden');
-          imgEl.classList.remove('hidden');
-        };
-        imgEl.onerror = () => renderTechnicalSchematic(fallbackEl, part);
-        imgEl.src = imgUrl;
-      } else {
-        renderTechnicalSchematic(fallbackEl, part);
-      }
-    }
-
-    function renderTechnicalSchematic(container, part) {
-      const firstCode = part.codes?.[0] ? `${part.codes[0].brand} ${part.codes[0].code}` : 'Referência técnica';
-      container.innerHTML = `
-        <svg class="w-28 h-20 text-brand-400" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.2">
-          <rect x="14" y="16" width="92" height="48" rx="10" class="stroke-zinc-700 fill-zinc-900" />
-          <circle cx="38" cy="40" r="11" class="stroke-brand-400" />
-          <circle cx="38" cy="40" r="3.5" class="fill-brand-400" />
-          <path d="M49 40 H78" stroke-linecap="round" />
-          <circle cx="84" cy="40" r="8" class="stroke-zinc-400" />
-        </svg>
-        <p class="text-xs font-semibold text-zinc-200">${escapeHtml(part.name)}</p>
-        <p class="text-[11px] text-zinc-400 max-w-xs">Foto direta não encontrada no acervo aberto. Use o botão <strong>"Abrir fotos no Google"</strong> abaixo ou confira o código <span class="font-mono text-brand-400">${escapeHtml(firstCode)}</span>.</p>
-      `;
-    }
-
-    function closePartPreview() {
-      document.getElementById('partPreviewModal').classList.add('hidden');
     }
 
     function copyText(code, brand) {
