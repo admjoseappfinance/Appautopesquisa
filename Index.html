@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#09090b" />
+  <title>J auto pesquisa - Catálogo Inteligente</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              400: '#fb923c',
+              500: '#f97316',
+              600: '#ea580c',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      -webkit-tap-highlight-color: transparent;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #18181b; }
+    ::-webkit-scrollbar-thumb { background: #3f3f46; border-radius: 3px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-500 selection:text-white">
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
+    <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-amber-600 flex items-center justify-center shadow-lg shadow-brand-500/20 shrink-0">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
+            J <span class="text-brand-500">auto pesquisa</span>
+          </h1>
+          <p class="text-[11px] text-zinc-400 mt-0.5">Catálogo Turbo IA • Códigos & Referências</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- Botão Configurar API Key -->
+        <button onclick="openApiModal()" id="apiKeyStatusBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-300 transition">
+          <span id="apiDot" class="w-2 h-2 rounded-full bg-red-500"></span>
+          <span class="hidden sm:inline">Chave API</span>
+          <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-2.818c0-.597.237-1.17.659-1.591l6.499-6.499c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
+          </svg>
+        </button>
+
+        <!-- Botão Orçamento -->
+        <button onclick="toggleQuoteDrawer()" class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs sm:text-sm font-medium text-zinc-200 transition">
+          <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+          </svg>
+          <span>Lista</span>
+          <span id="quoteCountBadge" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-brand-500 text-white">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
+
+    <!-- Painel de Pesquisa -->
+    <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">Buscar Peças e Códigos</h2>
+          <p class="text-xs text-zinc-400">Preencha 1 ou todos os campos. Aceita nomes populares (ex: <em>cebolinha, morceguinho, cachimbo</em>).</p>
+        </div>
+        <button type="button" onclick="clearForm()" class="text-xs text-zinc-400 hover:text-brand-400 transition">
+          Limpar
+        </button>
+      </div>
+
+      <form id="searchForm" onsubmit="handleSearch(event)" class="space-y-3">
+        <!-- Linha 1: Marca, Modelo, Ano, Motor -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Marca</label>
+            <input type="text" id="inputBrand" list="brandList" placeholder="Ex: Fiat, Honda, VW"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+            <datalist id="brandList">
+              <option value="Volkswagen"><option value="Fiat"><option value="Chevrolet">
+              <option value="Ford"><option value="Toyota"><option value="Honda">
+              <option value="Hyundai"><option value="Renault"><option value="Jeep">
+              <option value="Nissan"><option value="Yamaha"><option value="Suzuki">
+            </datalist>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Modelo</label>
+            <input type="text" id="inputModel" placeholder="Ex: Gol, Uno, CG 160"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Ano</label>
+            <input type="text" id="inputYear" placeholder="Ex: 2018 ou 2015/2016"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Motor</label>
+            <input type="text" id="inputEngine" placeholder="Ex: 1.0 Fire, 1.6 MSI"
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+        </div>
+
+        <!-- Linha 2: Peça + Botão -->
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <div class="flex-1">
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Peça, Apelido Popular ou Código</label>
+            <input type="text" id="inputPart" placeholder="Ex: morceguinho, cebolinha do óleo, kit revisão, Wega JFO..."
+              class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
+          </div>
+
+          <div class="sm:self-end">
+            <button type="submit" id="searchBtn"
+              class="w-full sm:w-auto h-[42px] px-6 rounded-xl bg-brand-500 hover:bg-brand-600 active:scale-[0.98] text-white font-bold text-sm shadow-lg shadow-brand-500/20 flex items-center justify-center gap-2 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+              </svg>
+              <span>Pesquisar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Exemplos Rápidos -->
+        <div class="pt-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
+          <span class="text-zinc-500 shrink-0">Testar:</span>
+          <button type="button" onclick="fillExample('Fiat', 'Uno', '2012', '1.0 Fire', 'morceguinho')"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition">
+            Uno Fire • "Morceguinho"
+          </button>
+          <button type="button" onclick="fillExample('Volkswagen', 'Gol G5', '2011', '1.6', 'cebolinha de oleo')"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition">
+            Gol G5 • "Cebolinha"
+          </button>
+          <button type="button" onclick="fillExample('Honda', 'CG 160 Titan', '2022', '160', '')"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition">
+            CG 160 • Revisão Completa
+          </button>
+          <button type="button" onclick="fillExample('', '', '', '', 'pastilha de freio palio 2014')"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition">
+            Só texto livre
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Carregando -->
+    <div id="loadingState" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-3">
+      <div class="w-10 h-10 border-4 border-zinc-800 border-t-brand-500 rounded-full animate-spin"></div>
+      <p class="text-sm font-semibold text-white">Buscando códigos compatíveis...</p>
+    </div>
+
+    <!-- Erro -->
+    <div id="errorState" class="hidden bg-red-950/40 border border-red-800/60 rounded-2xl p-4 text-center space-y-2">
+      <p id="errorMessage" class="text-sm text-red-200 font-medium"></p>
+      <button onclick="openApiModal()" class="text-xs underline text-brand-400 hover:text-brand-300">Verificar Chave API</button>
+    </div>
+
+    <!-- Resultados -->
+    <section id="resultsSection" class="hidden space-y-4">
+      <!-- Resumo do Veículo -->
+      <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">
+              Identificação
+            </span>
+            <span id="cacheBadge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+              ⚡ Instantâneo (Cache)
+            </span>
+            <h3 id="vehicleTitle" class="text-base sm:text-lg font-bold text-white"></h3>
+          </div>
+          <p id="vehicleSpecs" class="text-xs sm:text-sm text-zinc-400 mt-1"></p>
+        </div>
+
+        <div class="flex items-center gap-2 self-start sm:self-center">
+          <button id="refreshBtn" onclick="forceRefreshSearch()" title="Atualizar direto na IA"
+            class="hidden px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 border border-zinc-700 transition">
+            ↻ Atualizar
+          </button>
+          <span id="partsCountBadge" class="px-3 py-1 rounded-full bg-zinc-800 text-xs font-semibold text-zinc-300 border border-zinc-700">
+            0 peças
+          </span>
+        </div>
+      </div>
+
+      <!-- Filtro rápido -->
+      <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
+        <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0"></div>
+        <input type="text" id="localFilterInput" oninput="applyLocalFilter()" placeholder="Filtrar nos resultados..."
+          class="bg-zinc-900 border border-zinc-800 focus:border-brand-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none w-full sm:w-56" />
+      </div>
+
+      <!-- Grade de Peças -->
+      <div id="partsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+    </section>
+
+  </main>
+
+  <!-- Modal de Configuração da Chave API -->
+  <div id="apiModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeApiModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="w-full max-w-md bg-zinc-900 border border-zinc-700 rounded-2xl p-5 shadow-2xl pointer-events-auto space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-white">Configurar API do Gemini</h3>
+          <button onclick="closeApiModal()" class="text-zinc-400 hover:text-white">✕</button>
+        </div>
+        <p class="text-xs text-zinc-400 leading-relaxed">
+          Cole abaixo sua chave gratuita do Google AI Studio. Ela fica salva apenas no seu navegador/celular.
+        </p>
+        <div>
+          <label class="block text-[11px] font-semibold uppercase text-zinc-400 mb-1">Sua API Key (AIzaSy...)</label>
+          <input type="password" id="apiKeyInput" placeholder="Cole sua chave AIzaSy... aqui"
+            class="w-full bg-zinc-950 border border-zinc-700 focus:border-brand-500 rounded-xl px-3 py-2.5 text-sm text-white font-mono outline-none" />
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1">
+          <a href="https://aistudio.google.com/apikey" target="_blank" class="text-xs text-brand-400 hover:underline">
+            Criar chave grátis no Google ↗
+          </a>
+          <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition">
+            Salvar Chave
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gaveta Lateral de Orçamento -->
+  <div id="quoteDrawer" class="fixed inset-0 z-50 hidden">
+    <div onclick="toggleQuoteDrawer()" class="fixed inset-0 bg-black/70 backdrop-blur-xs"></div>
+    <div class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-zinc-950 border-l border-zinc-800 flex flex-col shadow-2xl">
+      <div class="p-4 border-b border-zinc-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Lista de Orçamento</h3>
+          <p class="text-xs text-zinc-400">Copie e envie direto no WhatsApp</p>
+        </div>
+        <button onclick="toggleQuoteDrawer()" class="p-2 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white">✕</button>
+      </div>
+
+      <div id="quoteItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
+
+      <div class="p-4 border-t border-zinc-800 bg-zinc-900/60 space-y-2">
+        <button onclick="copyQuoteList()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+          Copiar Lista para WhatsApp
+        </button>
+        <button onclick="clearQuoteList()" class="w-full py-2 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium text-xs transition">
+          Limpar Lista
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-xl bg-zinc-800 border border-zinc-700 text-white text-xs font-semibold shadow-2xl">
+    <span id="toastText">Copiado!</span>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO DA API:
+    // Se quiser deixar sua chave fixa no código (para uso pessoal/privado),
+    // cole ela entre as aspas abaixo. Caso deixe vazio, o app pede na tela.
+    // =========================================================================
+    const CHAVE_API_FIXA = ""; 
+
+    let currentParts = [];
+    let selectedCategory = 'Todas';
+    let lastQueryPayload = null;
+    let quoteList = JSON.parse(localStorage.getItem('j_auto_quote') || '[]');
+
+    updateQuoteBadge();
+    updateApiStatusUI();
+
+    function getApiKey() {
+      return CHAVE_API_FIXA || localStorage.getItem('j_auto_gemini_key') || '';
+    }
+
+    function updateApiStatusUI() {
+      const hasKey = !!getApiKey();
+      const dot = document.getElementById('apiDot');
+      dot.className = hasKey ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-red-500 animate-pulse';
+    }
+
+    function openApiModal() {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('j_auto_gemini_key') || '';
+      document.getElementById('apiModal').classList.remove('hidden');
+    }
+
+    function closeApiModal() {
+      document.getElementById('apiModal').classList.add('hidden');
+    }
+
+    function saveApiKey() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (!val) {
+        showToast('Cole uma chave válida.');
+        return;
+      }
+      localStorage.setItem('j_auto_gemini_key', val);
+      updateApiStatusUI();
+      closeApiModal();
+      showToast('Chave API salva com sucesso!');
+    }
+
+    function fillExample(brand, model, year, engine, part) {
+      document.getElementById('inputBrand').value = brand;
+      document.getElementById('inputModel').value = model;
+      document.getElementById('inputYear').value = year;
+      document.getElementById('inputEngine').value = engine;
+      document.getElementById('inputPart').value = part;
+      handleSearch(new Event('submit'));
+    }
+
+    function clearForm() {
+      ['inputBrand', 'inputModel', 'inputYear', 'inputEngine', 'inputPart'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+    }
+
+    async function handleSearch(e) {
+      if (e) e.preventDefault();
+
+      const brand = document.getElementById('inputBrand').value.trim();
+      const model = document.getElementById('inputModel').value.trim();
+      const year = document.getElementById('inputYear').value.trim();
+      const engine = document.getElementById('inputEngine').value.trim();
+      const part = document.getElementById('inputPart').value.trim();
+
+      if (!brand && !model && !year && !engine && !part) {
+        showToast('Preencha pelo menos um campo.');
+        return;
+      }
+
+      const apiKey = getApiKey();
+      if (!apiKey) {
+        openApiModal();
+        showToast('Configure sua chave da API primeiro.');
+        return;
+      }
+
+      lastQueryPayload = { brand, model, year, engine, part };
+      const cacheKey = 'j_auto_cache_' + JSON.stringify(lastQueryPayload).toLowerCase();
+
+      // Verifica Cache Local para abertura instantânea (0ms)
+      const cachedData = localStorage.getItem(cacheKey);
+      if (cachedData) {
+        try {
+          const parsed = JSON.parse(cachedData);
+          renderResults(parsed, true);
+          return;
+        } catch (err) {
+          localStorage.removeItem(cacheKey);
+        }
+      }
+
+      await fetchFromAI(lastQueryPayload, cacheKey, apiKey);
+    }
+
+    async function forceRefreshSearch() {
+      if (!lastQueryPayload) return;
+      const apiKey = getApiKey();
+      const cacheKey = 'j_auto_cache_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      await fetchFromAI(lastQueryPayload, cacheKey, apiKey);
+    }
+
+    async function fetchFromAI(payload, cacheKey, apiKey) {
+      document.getElementById('loadingState').classList.remove('hidden');
+      document.getElementById('resultsSection').classList.add('hidden');
+      document.getElementById('errorState').classList.add('hidden');
+      document.getElementById('searchBtn').disabled = true;
+
+      const userQuery = [
+        payload.brand && `Marca: ${payload.brand}`,
+        payload.model && `Modelo: ${payload.model}`,
+        payload.year && `Ano: ${payload.year}`,
+        payload.engine && `Motor: ${payload.engine}`,
+        payload.part && `Peça/Termo: ${payload.part}`
+      ].filter(Boolean).join(' | ');
+
+      const systemPrompt = `Você é o motor de busca ultrarrápido do catálogo brasileiro "J auto pesquisa".
+Sua missão:
+1. Interpretar com precisão o vocabulário popular e gírias de mecânicos do Brasil e traduzir para o nome técnico correto da peça (ex: "morceguinho" = suporte tensor/braço oscilante Fiat; "cebolinha do óleo" = interruptor de pressão de óleo; "cebolão" = interruptor térmico radiador; "cachimbo" = supressor de vela; "burrinho de freio" = cilindro de roda/mestre; "pivo" = pivô de suspensão; "bieleta" = haste estabilizadora; "homocinética/bolachão" = junta homocinética; "trizeta" = cruzeta semieixo; "sonda" = sensor de oxigênio; "atuador" = cilindro escravo/atuador de embreagem; "kit relação" = coroa, pinhão e corrente).
+2. Listar as peças compatíveis com códigos reais das marcas líderes vendidas no Brasil (Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Cofap, Nakata, Monroe, TRW, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, SKF, NSK, Denso, Magneti Marelli, MTE-Thomson, Gauss, Original OEM).
+3. Se o usuário informar apenas veículo sem peça, liste de 8 a 10 peças principais de revisão/desgaste. Se informar peça específica (mesmo por apelido), foque nela e variações diretas (ex: lado direito/esquerdo, dianteiro/traseiro).
+4. Seja conciso e direto para resposta rápida. Nunca invente códigos falsos.`;
+
+      const schema = {
+        type: "OBJECT",
+        properties: {
+          vehicleSummary: { type: "STRING", description: "Nome completo do veículo ou peça identificada" },
+          technicalNotes: { type: "STRING", description: "Nota curta de aplicação/motorização" },
+          parts: {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                name: { type: "STRING", description: "Nome técnico + (nome popular se aplicável)" },
+                category: { type: "STRING", description: "Ex: Suspensão, Motor, Freios, Filtros, Ignição, Elétrica, Transmissão" },
+                application: { type: "STRING", description: "Aplicação direta (ex: Dianteiro Esquerdo, Motor Fire 1.0 8V)" },
+                codes: {
+                  type: "ARRAY",
+                  items: {
+                    type: "OBJECT",
+                    properties: {
+                      brand: { type: "STRING" },
+                      code: { type: "STRING" }
+                    },
+                    required: ["brand", "code"]
+                  }
+                }
+              },
+              required: ["name", "category", "application", "codes"]
+            }
+          }
+        },
+        required: ["vehicleSummary", "technicalNotes", "parts"]
+      };
+
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: 'user', parts: [{ text: `Pesquisa: ${userQuery}` }] }],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: "application/json",
+              responseSchema: schema,
+              thinkingConfig: { thinkingBudget: 0 } // Zera o tempo de raciocínio para resposta imediata
+            }
+          })
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || 'Erro ao consultar a API do Gemini.');
+        }
+
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('A IA não retornou dados válidos.');
+
+        const parsed = JSON.parse(rawText);
+        
+        // Salva no cache para próximas consultas instantâneas
+        try { localStorage.setItem(cacheKey, JSON.stringify(parsed)); } catch (e) {}
+
+        renderResults(parsed, false);
+
+      } catch (err) {
+        document.getElementById('errorMessage').textContent = err.message;
+        document.getElementById('errorState').classList.remove('hidden');
+      } finally {
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('searchBtn').disabled = false;
+      }
+    }
+
+    function renderResults(data, isFromCache) {
+      document.getElementById('vehicleTitle').textContent = data.vehicleSummary || 'Resultado da Busca';
+      document.getElementById('vehicleSpecs').textContent = data.technicalNotes || '';
+      
+      const cacheBadge = document.getElementById('cacheBadge');
+      const refreshBtn = document.getElementById('refreshBtn');
+      if (isFromCache) {
+        cacheBadge.classList.remove('hidden');
+        refreshBtn.classList.remove('hidden');
+      } else {
+        cacheBadge.classList.add('hidden');
+        refreshBtn.classList.add('hidden');
+      }
+
+      currentParts = data.parts || [];
+      selectedCategory = 'Todas';
+      document.getElementById('localFilterInput').value = '';
+
+      buildCategoryPills();
+      renderPartsCards();
+      document.getElementById('resultsSection').classList.remove('hidden');
+    }
+
+    function buildCategoryPills() {
+      const container = document.getElementById('categoryFilters');
+      const categories = ['Todas', ...new Set(currentParts.map(p => p.category))];
+
+      container.innerHTML = categories.map(cat => {
+        const active = cat === selectedCategory;
+        return `
+          <button onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+            class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+              active
+                ? 'bg-brand-500 text-white border-brand-500'
+                : 'bg-zinc-900 text-zinc-400 border-zinc-800 hover:text-white'
+            }">
+            ${cat}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      buildCategoryPills();
+      renderPartsCards();
+    }
+
+    function applyLocalFilter() {
+      renderPartsCards();
+    }
+
+    function renderPartsCards() {
+      const grid = document.getElementById('partsGrid');
+      const term = document.getElementById('localFilterInput').value.toLowerCase().trim();
+
+      const filtered = currentParts.filter(part => {
+        const matchCat = selectedCategory === 'Todas' || part.category === selectedCategory;
+        const matchTerm = !term ||
+          part.name.toLowerCase().includes(term) ||
+          part.application.toLowerCase().includes(term) ||
+          part.codes.some(c => c.brand.toLowerCase().includes(term) || c.code.toLowerCase().includes(term));
+        return matchCat && matchTerm;
+      });
+
+      document.getElementById('partsCountBadge').textContent = `${filtered.length} ${filtered.length === 1 ? 'peça' : 'peças'}`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 text-zinc-500 text-sm">Nenhuma peça encontrada com esse filtro.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map((part) => {
+        const codesHtml = part.codes.map(c => `
+          <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800/90 rounded-lg px-2.5 py-1.5">
+            <div class="min-w-0 pr-2">
+              <span class="block text-[10px] font-bold uppercase text-zinc-400">${escapeHtml(c.brand)}</span>
+              <span class="font-mono text-xs sm:text-sm font-bold text-brand-400 select-all">${escapeHtml(c.code)}</span>
+            </div>
+            <button onclick="copyText('${escapeHtml(c.code)}', '${escapeHtml(c.brand)}')"
+              class="shrink-0 p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700/70 transition cursor-pointer" title="Copiar código">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+            </button>
+          </div>
+        `).join('');
+
+        const safePartJson = encodeURIComponent(JSON.stringify(part));
+
+        return `
+          <article class="bg-zinc-900 border border-zinc-800 hover:border-zinc-700 rounded-2xl p-4 flex flex-col justify-between gap-3 transition">
+            <div>
+              <div class="flex items-start justify-between gap-2">
+                <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-zinc-800 text-zinc-300 border border-zinc-700/70">
+                  ${escapeHtml(part.category)}
+                </span>
+                <button onclick="addToQuote('${safePartJson}')"
+                  class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500 text-brand-400 hover:text-white text-xs font-semibold border border-brand-500/30 transition cursor-pointer">
+                  + Lista
+                </button>
+              </div>
+              <h4 class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">${escapeHtml(part.name)}</h4>
+              <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(part.application)}</p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-2 border-t border-zinc-800/80">
+              ${codesHtml}
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function copyText(code, brand) {
+      navigator.clipboard.writeText(code);
+      showToast(`Código ${brand}: ${code} copiado!`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+    }
+
+    function addToQuote(encodedPart) {
+      const part = JSON.parse(decodeURIComponent(encodedPart));
+      const vehicle = document.getElementById('vehicleTitle').textContent;
+      quoteList.push({
+        id: Date.now() + Math.random(),
+        vehicle,
+        name: part.name,
+        codes: part.codes.map(c => `${c.brand}: ${c.code}`).join(' | ')
+      });
+      saveQuote();
+      showToast('Adicionado à lista!');
+    }
+
+    function removeFromQuote(id) {
+      quoteList = quoteList.filter(item => item.id !== id);
+      saveQuote();
+      renderQuoteDrawer();
+    }
+
+    function clearQuoteList() {
+      quoteList = [];
+      saveQuote();
+      renderQuoteDrawer();
+    }
+
+    function saveQuote() {
+      localStorage.setItem('j_auto_quote', JSON.stringify(quoteList));
+      updateQuoteBadge();
+    }
+
+    function updateQuoteBadge() {
+      document.getElementById('quoteCountBadge').textContent = quoteList.length;
+    }
+
+    function toggleQuoteDrawer() {
+      const drawer = document.getElementById('quoteDrawer');
+      const isHidden = drawer.classList.contains('hidden');
+      if (isHidden) {
+        renderQuoteDrawer();
+        drawer.classList.remove('hidden');
+      } else {
+        drawer.classList.add('hidden');
+      }
+    }
+
+    function renderQuoteDrawer() {
+      const container = document.getElementById('quoteItemsContainer');
+      if (quoteList.length === 0) {
+        container.innerHTML = `<p class="text-center text-zinc-500 text-sm py-10">Sua lista está vazia.</p>`;
+        return;
+      }
+      container.innerHTML = quoteList.map(item => `
+        <div class="bg-zinc-900 border border-zinc-800 rounded-xl p-3 flex items-start justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase text-brand-400">${escapeHtml(item.vehicle)}</span>
+            <h5 class="text-sm font-bold text-white">${escapeHtml(item.name)}</h5>
+            <p class="text-xs font-mono text-zinc-400 mt-1">${escapeHtml(item.codes)}</p>
+          </div>
+          <button onclick="removeFromQuote(${item.id})" class="text-zinc-500 hover:text-red-400 p-1">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function copyQuoteList() {
+      if (quoteList.length === 0) return;
+      const lines = quoteList.map((item, i) =>
+        `${i + 1}. *${item.name}* (${item.vehicle})\n   Ref: ${item.codes}`
+      );
+      const text = `🔧 *Orçamento - J auto pesquisa*\n\n${lines.join('\n\n')}`;
+      navigator.clipboard.writeText(text);
+      showToast('Lista copiada para o WhatsApp!');
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
