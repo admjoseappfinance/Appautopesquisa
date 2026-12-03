@@ -60,7 +60,7 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">
             J <span class="text-brand-500">auto pesquisa</span>
           </h1>
-          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Turbo IA • Códigos & Comparação</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Turbo IA • Códigos Cruzados & Compatibilidade</p>
         </div>
       </div>
 
@@ -101,8 +101,8 @@
     <section class="bg-zinc-900/90 border border-zinc-800 rounded-2xl p-4 sm:p-5 shadow-xl">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
-          <h2 class="text-sm sm:text-base font-bold text-white">Buscar Peças e Códigos</h2>
-          <p class="text-xs text-zinc-400">Preencha 1 ou todos os campos. Aceita nomes populares (ex: <em>cebolinha, morceguinho, cachimbo</em>).</p>
+          <h2 class="text-sm sm:text-base font-bold text-white">Buscar Peças, Códigos Cruzados e Veículos Compatíveis</h2>
+          <p class="text-xs text-zinc-400">Pesquise por código (ex: <em>3144</em>), apelido popular (<em>cebolinha, morceguinho</em>) ou veículo.</p>
         </div>
         <button type="button" onclick="clearForm()" class="text-xs text-zinc-400 hover:text-brand-400 transition cursor-pointer">
           Limpar
@@ -113,7 +113,7 @@
         <!-- Linha 1: Marca, Modelo, Ano, Motor -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
           <div>
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Marca</label>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Marca do Veículo</label>
             <input type="text" id="inputBrand" list="brandList" placeholder="Ex: Fiat, Honda, VW"
               class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
             <datalist id="brandList">
@@ -143,11 +143,11 @@
           </div>
         </div>
 
-        <!-- Linha 2: Peça + Botão -->
+        <!-- Linha 2: Código de Fabricante / Peça / Apelido + Botão -->
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="flex-1">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Peça, Apelido Popular ou Código</label>
-            <input type="text" id="inputPart" placeholder="Ex: morceguinho, cebolinha do óleo, kit revisão, Wega JFO..."
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Código de Fabricante, Peça ou Apelido Popular</label>
+            <input type="text" id="inputPart" placeholder="Ex: 3144, Sampel 3144, morceguinho, cebolinha do óleo, NGK BKR6E..."
               class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
           </div>
 
@@ -165,6 +165,10 @@
         <!-- Exemplos Rápidos -->
         <div class="pt-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
           <span class="text-zinc-500 shrink-0">Testar:</span>
+          <button type="button" onclick="fillExample('', '', '', '', '3144')"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
+            Código "3144" (Equivalências & Carros)
+          </button>
           <button type="button" onclick="fillExample('Fiat', 'Uno', '2012', '1.0 Fire', 'morceguinho')"
             class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             Uno Fire • "Morceguinho"
@@ -177,10 +181,6 @@
             class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             CG 160 • Revisão Completa
           </button>
-          <button type="button" onclick="fillExample('', '', '', '', 'pastilha de freio palio 2014')"
-            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
-            Só texto livre
-          </button>
         </div>
       </form>
     </section>
@@ -188,7 +188,7 @@
     <!-- Carregando -->
     <div id="loadingState" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-3">
       <div class="w-10 h-10 border-4 border-zinc-800 border-t-brand-500 rounded-full animate-spin"></div>
-      <p class="text-sm font-semibold text-white">Buscando códigos compatíveis...</p>
+      <p class="text-sm font-semibold text-white">Buscando códigos, compatibilidade e peças...</p>
     </div>
 
     <!-- Erro -->
@@ -199,7 +199,7 @@
 
     <!-- Resultados -->
     <section id="resultsSection" class="hidden space-y-4">
-      <!-- Resumo do Veículo -->
+      <!-- Resumo do Veículo / Código -->
       <div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="flex flex-wrap items-center gap-2">
@@ -228,8 +228,8 @@
       <!-- Filtro rápido -->
       <div class="flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center justify-between">
         <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 sm:pb-0"></div>
-        <input type="text" id="localFilterInput" oninput="applyLocalFilter()" placeholder="Filtrar nos resultados..."
-          class="bg-zinc-900 border border-zinc-800 focus:border-brand-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none w-full sm:w-56" />
+        <input type="text" id="localFilterInput" oninput="applyLocalFilter()" placeholder="Filtrar carro, marca ou código..."
+          class="bg-zinc-900 border border-zinc-800 focus:border-brand-500 rounded-xl px-3 py-1.5 text-xs text-white placeholder-zinc-500 outline-none w-full sm:w-60" />
       </div>
 
       <!-- Grade de Peças -->
@@ -248,6 +248,7 @@
             <span id="previewCategory" class="text-[10px] font-bold uppercase text-brand-400"></span>
             <h3 id="previewTitle" class="text-base font-bold text-white leading-snug"></h3>
             <p id="previewApp" class="text-xs text-zinc-400 mt-0.5"></p>
+            <p id="previewCars" class="text-xs text-emerald-300/90 mt-1"></p>
           </div>
           <button onclick="closePartPreview()" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer">✕</button>
         </div>
@@ -470,7 +471,7 @@
       }
 
       lastQueryPayload = { brand, model, year, engine, part };
-      const cacheKey = 'j_auto_cache_v3_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      const cacheKey = 'j_auto_cache_v5_' + JSON.stringify(lastQueryPayload).toLowerCase();
 
       const cachedData = localStorage.getItem(cacheKey);
       if (cachedData) {
@@ -489,7 +490,7 @@
     async function forceRefreshSearch() {
       if (!lastQueryPayload) return;
       const apiKey = getApiKey();
-      const cacheKey = 'j_auto_cache_v3_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      const cacheKey = 'j_auto_cache_v5_' + JSON.stringify(lastQueryPayload).toLowerCase();
       await fetchFromAI(lastQueryPayload, cacheKey, apiKey);
     }
 
@@ -500,34 +501,35 @@
       document.getElementById('searchBtn').disabled = true;
 
       const userQuery = [
-        payload.brand && `Marca: ${payload.brand}`,
+        payload.brand && `Marca do veículo: ${payload.brand}`,
         payload.model && `Modelo: ${payload.model}`,
         payload.year && `Ano: ${payload.year}`,
         payload.engine && `Motor: ${payload.engine}`,
-        payload.part && `Peça/Termo: ${payload.part}`
+        payload.part && `Código de fabricante / Peça / Apelido: ${payload.part}`
       ].filter(Boolean).join(' | ');
 
-      const systemPrompt = `Você é o motor de busca ultrarrápido do catálogo brasileiro "J auto pesquisa".
+      const systemPrompt = `Você é o motor de busca ultrarrápido de códigos cruzados, compatibilidade veicular e peças do catálogo brasileiro "J auto pesquisa".
 Sua missão:
-1. Interpretar com precisão o vocabulário popular e gírias de mecânicos do Brasil e traduzir para o nome técnico correto da peça (ex: "morceguinho" = suporte tensor/braço oscilante Fiat; "cebolinha do óleo" = interruptor de pressão de óleo; "cebolão" = interruptor térmico radiador; "cachimbo" = supressor de vela; "burrinho de freio" = cilindro de roda/mestre; "pivo" = pivô de suspensão; "bieleta" = haste estabilizadora; "homocinética/bolachão" = junta homocinética; "trizeta" = cruzeta semieixo; "sonda" = sensor de oxigênio; "atuador" = cilindro escravo/atuador de embreagem; "kit relação" = coroa, pinhão e corrente).
-2. Listar as peças compatíveis com códigos reais das marcas líderes vendidas no Brasil (Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Cofap, Nakata, Monroe, TRW, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, SKF, NSK, Denso, Magneti Marelli, MTE-Thomson, Gauss, Original OEM).
-3. Incluir em cada peça um "imageQuery" curto e limpo para o mecânico comparar visualmente a peça (ex: "pivô de suspensão fiat uno", "pastilha de freio dianteira gol g5", "interruptor pressao oleo cebolinha").
-4. Se o usuário informar apenas veículo sem peça, liste de 8 a 10 peças principais de revisão/desgaste. Se informar peça específica (mesmo por apelido), foque nela e variações diretas (ex: lado direito/esquerdo, dianteiro/traseiro).
+1. BUSCA POR CÓDIGO DE FABRICANTE (CROSS-REFERENCE): Se o usuário informar um código de peça de qualquer marca (ex: "3144" da Sampel para bucha de bandeja, "BKR6E" da NGK, "VKJC..." da SKF, etc.), identifique exatamente qual peça e aplicação esse código representa e liste os códigos correspondentes/equivalentes de OUTRAS marcas líderes do mercado brasileiro (incluindo Sampel, Mobensani, Nakata, Axios, Cofap, Monroe, TRW, Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, SKF, NSK, Denso, Magneti Marelli, MTE-Thomson, Gauss, Original OEM).
+2. CARROS / VEÍCULOS COMPATÍVEIS: Em TODA peça encontrada — seja por código, nome, apelido ou modelo — preencha obrigatoriamente "compatibleVehicles" com os carros, motos ou utilitários compatíveis com aquela peça (ex: "Fiat Uno, Palio, Siena, Strada (1996–2016) - Motor Fire/Fiasa").
+3. VOCABULÁRIO POPULAR DE OFICINA: Interprete com precisão gírias e apelidos de mecânicos do Brasil e traduza para o nome técnico correto da peça (ex: "morceguinho" = suporte tensor/braço oscilante Fiat; "cebolinha do óleo" = interruptor de pressão de óleo; "cebolão" = interruptor térmico radiador; "cachimbo" = supressor de vela; "burrinho de freio" = cilindro de roda/mestre; "pivo" = pivô de suspensão; "bieleta" = haste estabilizadora; "homocinética/bolachão" = junta homocinética; "trizeta" = cruzeta semieixo; "sonda" = sensor de oxigênio; "atuador" = cilindro escravo/atuador de embreagem; "kit relação" = coroa, pinhão e corrente).
+4. IMAGEM DE REFERÊNCIA: Inclua em cada peça um "imageQuery" curto e limpo para o mecânico comparar visualmente a peça.
 5. Seja conciso e direto para resposta rápida. Nunca invente códigos falsos.`;
 
       const schema = {
         type: "OBJECT",
         properties: {
-          vehicleSummary: { type: "STRING", description: "Nome completo do veículo ou peça identificada" },
-          technicalNotes: { type: "STRING", description: "Nota curta de aplicação/motorização" },
+          vehicleSummary: { type: "STRING", description: "Peça/código identificado e veículos compatíveis principais" },
+          technicalNotes: { type: "STRING", description: "Nota curta de compatibilidade, equivalência e motorização" },
           parts: {
             type: "ARRAY",
             items: {
               type: "OBJECT",
               properties: {
-                name: { type: "STRING", description: "Nome técnico + (nome popular se aplicável)" },
+                name: { type: "STRING", description: "Nome técnico + (nome popular ou código de origem se aplicável)" },
                 category: { type: "STRING", description: "Ex: Suspensão, Motor, Freios, Filtros, Ignição, Elétrica, Transmissão" },
                 application: { type: "STRING", description: "Aplicação direta (ex: Dianteiro Esquerdo, Motor Fire 1.0 8V)" },
+                compatibleVehicles: { type: "STRING", description: "Lista resumida dos carros/motos compatíveis e anos/motores" },
                 imageQuery: { type: "STRING", description: "Termo curto de busca visual da peça" },
                 codes: {
                   type: "ARRAY",
@@ -541,7 +543,7 @@ Sua missão:
                   }
                 }
               },
-              required: ["name", "category", "application", "imageQuery", "codes"]
+              required: ["name", "category", "application", "compatibleVehicles", "imageQuery", "codes"]
             }
           }
         },
@@ -652,6 +654,7 @@ Sua missão:
         const matchTerm = !term ||
           part.name.toLowerCase().includes(term) ||
           part.application.toLowerCase().includes(term) ||
+          (part.compatibleVehicles || '').toLowerCase().includes(term) ||
           part.codes.some(c => c.brand.toLowerCase().includes(term) || c.code.toLowerCase().includes(term));
         return matchCat && matchTerm;
       });
@@ -698,6 +701,12 @@ Sua missão:
               </div>
               <h4 class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">${escapeHtml(part.name)}</h4>
               <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(part.application)}</p>
+
+              <!-- Veículos compatíveis com a peça -->
+              <div class="mt-2 bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-2.5 py-2">
+                <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">Carros / Veículos Compatíveis</span>
+                <p class="text-xs text-zinc-300 mt-0.5 leading-snug">${escapeHtml(part.compatibleVehicles || 'Consulte aplicação do fabricante')}</p>
+              </div>
 
               <!-- Imagem visível direto no card sem abrir nada -->
               <div id="${cardImgId}" onclick="openPartPreview('${safePartJson}')"
@@ -799,6 +808,7 @@ Sua missão:
       document.getElementById('previewCategory').textContent = part.category || 'Peça';
       document.getElementById('previewTitle').textContent = part.name || '';
       document.getElementById('previewApp').textContent = part.application || '';
+      document.getElementById('previewCars').textContent = part.compatibleVehicles ? `Compatível com: ${part.compatibleVehicles}` : '';
       document.getElementById('previewGoogleImagesLink').href =
         `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(queryText)}`;
 
