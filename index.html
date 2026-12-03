@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#09090b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="J auto pesquisa" />
   <title>J auto pesquisa - Catálogo Inteligente</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -47,23 +50,31 @@
   <!-- Cabeçalho -->
   <header class="sticky top-0 z-30 bg-zinc-950/90 backdrop-blur-md border-b border-zinc-800/80">
     <div class="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500 to-amber-600 flex items-center justify-center shadow-lg shadow-brand-500/20 shrink-0">
           <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M11.42 15.17L17.25 21A2.652 2.652 0 0021 17.25l-5.877-5.877M11.42 15.17l2.496-3.03c.317-.384.74-.626 1.208-.766M11.42 15.17l-4.655 5.653a2.548 2.548 0 11-3.586-3.586l6.837-5.63m5.108-.233c.55-.164 1.163-.188 1.743-.14a4.5 4.5 0 004.486-6.336l-3.276 3.277a3.004 3.004 0 01-2.25-2.25l3.276-3.276a4.5 4.5 0 00-6.336 4.486c.091 1.076-.071 2.264-.904 2.95l-.102.085m-1.745 1.437L5.909 7.5H4.5L2.25 3.75l1.5-1.5L7.5 4.5v1.409l4.26 4.26m-1.745 1.437l1.745-1.437m6.615 8.206L15.75 15.75M4.867 19.125h.008v.008h-.008v-.008z" />
           </svg>
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none">
+        <div class="truncate">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">
             J <span class="text-brand-500">auto pesquisa</span>
           </h1>
-          <p class="text-[11px] text-zinc-400 mt-0.5">Catálogo Turbo IA • Códigos & Referências</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Turbo IA • Códigos & Comparação</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <!-- Botão Instalar App -->
+        <button onclick="installApp()" id="installAppBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-xs font-bold text-brand-400 transition cursor-pointer" title="Instalar no celular">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span class="hidden sm:inline">Instalar</span>
+        </button>
+
         <!-- Botão Configurar API Key -->
-        <button onclick="openApiModal()" id="apiKeyStatusBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-300 transition">
+        <button onclick="openApiModal()" id="apiKeyStatusBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-300 transition cursor-pointer">
           <span id="apiDot" class="w-2 h-2 rounded-full bg-red-500"></span>
           <span class="hidden sm:inline">Chave API</span>
           <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -72,7 +83,7 @@
         </button>
 
         <!-- Botão Orçamento -->
-        <button onclick="toggleQuoteDrawer()" class="relative flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs sm:text-sm font-medium text-zinc-200 transition">
+        <button onclick="toggleQuoteDrawer()" class="relative flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700/80 text-xs sm:text-sm font-medium text-zinc-200 transition cursor-pointer">
           <svg class="w-4 h-4 text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
@@ -93,7 +104,7 @@
           <h2 class="text-sm sm:text-base font-bold text-white">Buscar Peças e Códigos</h2>
           <p class="text-xs text-zinc-400">Preencha 1 ou todos os campos. Aceita nomes populares (ex: <em>cebolinha, morceguinho, cachimbo</em>).</p>
         </div>
-        <button type="button" onclick="clearForm()" class="text-xs text-zinc-400 hover:text-brand-400 transition">
+        <button type="button" onclick="clearForm()" class="text-xs text-zinc-400 hover:text-brand-400 transition cursor-pointer">
           Limpar
         </button>
       </div>
@@ -155,19 +166,19 @@
         <div class="pt-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
           <span class="text-zinc-500 shrink-0">Testar:</span>
           <button type="button" onclick="fillExample('Fiat', 'Uno', '2012', '1.0 Fire', 'morceguinho')"
-            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition">
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             Uno Fire • "Morceguinho"
           </button>
           <button type="button" onclick="fillExample('Volkswagen', 'Gol G5', '2011', '1.6', 'cebolinha de oleo')"
-            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition">
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             Gol G5 • "Cebolinha"
           </button>
           <button type="button" onclick="fillExample('Honda', 'CG 160 Titan', '2022', '160', '')"
-            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition">
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             CG 160 • Revisão Completa
           </button>
           <button type="button" onclick="fillExample('', '', '', '', 'pastilha de freio palio 2014')"
-            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition">
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             Só texto livre
           </button>
         </div>
@@ -183,7 +194,7 @@
     <!-- Erro -->
     <div id="errorState" class="hidden bg-red-950/40 border border-red-800/60 rounded-2xl p-4 text-center space-y-2">
       <p id="errorMessage" class="text-sm text-red-200 font-medium"></p>
-      <button onclick="openApiModal()" class="text-xs underline text-brand-400 hover:text-brand-300">Verificar Chave API</button>
+      <button onclick="openApiModal()" class="text-xs underline text-brand-400 hover:text-brand-300 cursor-pointer">Verificar Chave API</button>
     </div>
 
     <!-- Resultados -->
@@ -205,7 +216,7 @@
 
         <div class="flex items-center gap-2 self-start sm:self-center">
           <button id="refreshBtn" onclick="forceRefreshSearch()" title="Atualizar direto na IA"
-            class="hidden px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 border border-zinc-700 transition">
+            class="hidden px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 border border-zinc-700 transition cursor-pointer">
             ↻ Atualizar
           </button>
           <span id="partsCountBadge" class="px-3 py-1 rounded-full bg-zinc-800 text-xs font-semibold text-zinc-300 border border-zinc-700">
@@ -227,6 +238,42 @@
 
   </main>
 
+  <!-- Modal Comparação / Visualização de Imagem da Peça -->
+  <div id="partPreviewModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closePartPreview()" class="fixed inset-0 bg-black/85 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="w-full max-w-lg bg-zinc-900 border border-zinc-700 rounded-2xl p-4 sm:p-5 shadow-2xl pointer-events-auto space-y-3">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <span id="previewCategory" class="text-[10px] font-bold uppercase text-brand-400"></span>
+            <h3 id="previewTitle" class="text-base font-bold text-white leading-snug"></h3>
+            <p id="previewApp" class="text-xs text-zinc-400 mt-0.5"></p>
+          </div>
+          <button onclick="closePartPreview()" class="p-1.5 rounded-lg bg-zinc-800 text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 flex flex-col items-center justify-center min-h-[220px] relative overflow-hidden">
+          <img id="previewImg" alt="Referência visual da peça" class="max-h-64 w-auto object-contain rounded-lg hidden" />
+          <div id="previewFallback" class="w-full flex flex-col items-center justify-center text-center space-y-2 py-4"></div>
+        </div>
+
+        <p class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2 leading-relaxed">
+          <strong>Conferência na bancada:</strong> compare formato, furação, estrias/rosca e lado de aplicação com a peça velha antes de fechar a compra.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <a id="previewGoogleImagesLink" href="#" target="_blank" rel="noopener noreferrer"
+            class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-semibold text-zinc-200 border border-zinc-700 transition">
+            Abrir fotos no Google ↗
+          </a>
+          <button onclick="closePartPreview()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition cursor-pointer">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de Configuração da Chave API -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeApiModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
@@ -234,7 +281,7 @@
       <div class="w-full max-w-md bg-zinc-900 border border-zinc-700 rounded-2xl p-5 shadow-2xl pointer-events-auto space-y-4">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-bold text-white">Configurar API do Gemini</h3>
-          <button onclick="closeApiModal()" class="text-zinc-400 hover:text-white">✕</button>
+          <button onclick="closeApiModal()" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
         </div>
         <p class="text-xs text-zinc-400 leading-relaxed">
           Cole abaixo sua chave do Google AI Studio. Ela fica salva apenas no seu navegador/celular.
@@ -248,7 +295,7 @@
           <a href="https://aistudio.google.com/apikey" target="_blank" class="text-xs text-brand-400 hover:underline">
             Criar chave grátis no Google ↗
           </a>
-          <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition">
+          <button onclick="saveApiKey()" class="px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition cursor-pointer">
             Salvar Chave
           </button>
         </div>
@@ -265,16 +312,16 @@
           <h3 class="text-base font-bold text-white">Lista de Orçamento</h3>
           <p class="text-xs text-zinc-400">Copie e envie direto no WhatsApp</p>
         </div>
-        <button onclick="toggleQuoteDrawer()" class="p-2 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white">✕</button>
+        <button onclick="toggleQuoteDrawer()" class="p-2 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white cursor-pointer">✕</button>
       </div>
 
       <div id="quoteItemsContainer" class="flex-1 overflow-y-auto p-4 space-y-2.5"></div>
 
       <div class="p-4 border-t border-zinc-800 bg-zinc-900/60 space-y-2">
-        <button onclick="copyQuoteList()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">
+        <button onclick="copyQuoteList()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition cursor-pointer">
           Copiar Lista para WhatsApp
         </button>
-        <button onclick="clearQuoteList()" class="w-full py-2 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium text-xs transition">
+        <button onclick="clearQuoteList()" class="w-full py-2 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 font-medium text-xs transition cursor-pointer">
           Limpar Lista
         </button>
       </div>
@@ -287,6 +334,63 @@
   </div>
 
   <script>
+    // =========================================================================
+    // PWA / INSTALÁVEL EM UM ÚNICO ARQUIVO (Manifesto + Ícone SVG em memória)
+    // =========================================================================
+    let deferredInstallPrompt = null;
+
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+        <rect width="192" height="192" rx="42" fill="#f97316"/>
+        <path fill="#ffffff" d="M126.4 121.3l36.8 36.8c3.1 3.1 3.1 8.2 0 11.3l-5.7 5.7c-3.1 3.1-8.2 3.1-11.3 0l-36.8-36.8c-14.9 8.7-34.4 6.7-47.2-6.1-11.2-11.2-13.9-27.7-8.2-41.5l19.6 19.6 14.1-14.1-19.6-19.6c13.8-5.7 30.3-3 41.5 8.2 12.8 12.8 14.8 32.3 6.3 46.4z"/>
+      </svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+
+      const appleIconLink = document.createElement('link');
+      appleIconLink.rel = 'apple-touch-icon';
+      appleIconLink.href = iconUrl;
+      document.head.appendChild(appleIconLink);
+
+      const manifestObj = {
+        name: "J auto pesquisa",
+        short_name: "J auto",
+        start_url: "./",
+        display: "standalone",
+        background_color: "#09090b",
+        theme_color: "#f97316",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+      const manifestLink = document.createElement('link');
+      manifestLink.rel = 'manifest';
+      manifestLink.href = URL.createObjectURL(manifestBlob);
+      document.head.appendChild(manifestLink);
+    })();
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById('installAppBtn').classList.remove('hidden');
+    });
+
+    async function installApp() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        const choice = await deferredInstallPrompt.userChoice;
+        if (choice.outcome === 'accepted') {
+          showToast('J auto pesquisa instalado!');
+        }
+        deferredInstallPrompt = null;
+      } else {
+        showToast('No menu do navegador (⋮), toque em "Adicionar à tela inicial".');
+      }
+    }
+
+    // =========================================================================
+    // CONFIGURAÇÃO DA API E LÓGICA DO CATÁLOGO
+    // =========================================================================
     const CHAVE_API_FIXA = ""; 
 
     let currentParts = [];
@@ -365,7 +469,7 @@
       }
 
       lastQueryPayload = { brand, model, year, engine, part };
-      const cacheKey = 'j_auto_cache_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      const cacheKey = 'j_auto_cache_v2_' + JSON.stringify(lastQueryPayload).toLowerCase();
 
       const cachedData = localStorage.getItem(cacheKey);
       if (cachedData) {
@@ -384,7 +488,7 @@
     async function forceRefreshSearch() {
       if (!lastQueryPayload) return;
       const apiKey = getApiKey();
-      const cacheKey = 'j_auto_cache_' + JSON.stringify(lastQueryPayload).toLowerCase();
+      const cacheKey = 'j_auto_cache_v2_' + JSON.stringify(lastQueryPayload).toLowerCase();
       await fetchFromAI(lastQueryPayload, cacheKey, apiKey);
     }
 
@@ -406,8 +510,9 @@
 Sua missão:
 1. Interpretar com precisão o vocabulário popular e gírias de mecânicos do Brasil e traduzir para o nome técnico correto da peça (ex: "morceguinho" = suporte tensor/braço oscilante Fiat; "cebolinha do óleo" = interruptor de pressão de óleo; "cebolão" = interruptor térmico radiador; "cachimbo" = supressor de vela; "burrinho de freio" = cilindro de roda/mestre; "pivo" = pivô de suspensão; "bieleta" = haste estabilizadora; "homocinética/bolachão" = junta homocinética; "trizeta" = cruzeta semieixo; "sonda" = sensor de oxigênio; "atuador" = cilindro escravo/atuador de embreagem; "kit relação" = coroa, pinhão e corrente).
 2. Listar as peças compatíveis com códigos reais das marcas líderes vendidas no Brasil (Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Cofap, Nakata, Monroe, TRW, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, SKF, NSK, Denso, Magneti Marelli, MTE-Thomson, Gauss, Original OEM).
-3. Se o usuário informar apenas veículo sem peça, liste de 8 a 10 peças principais de revisão/desgaste. Se informar peça específica (mesmo por apelido), foque nela e variações diretas (ex: lado direito/esquerdo, dianteiro/traseiro).
-4. Seja conciso e direto para resposta rápida. Nunca invente códigos falsos.`;
+3. Incluir em cada peça um "imageQuery" curto e limpo para o mecânico comparar visualmente a peça (ex: "pivô de suspensão fiat uno", "pastilha de freio dianteira gol g5", "interruptor pressao oleo cebolinha").
+4. Se o usuário informar apenas veículo sem peça, liste de 8 a 10 peças principais de revisão/desgaste. Se informar peça específica (mesmo por apelido), foque nela e variações diretas (ex: lado direito/esquerdo, dianteiro/traseiro).
+5. Seja conciso e direto para resposta rápida. Nunca invente códigos falsos.`;
 
       const schema = {
         type: "OBJECT",
@@ -422,6 +527,7 @@ Sua missão:
                 name: { type: "STRING", description: "Nome técnico + (nome popular se aplicável)" },
                 category: { type: "STRING", description: "Ex: Suspensão, Motor, Freios, Filtros, Ignição, Elétrica, Transmissão" },
                 application: { type: "STRING", description: "Aplicação direta (ex: Dianteiro Esquerdo, Motor Fire 1.0 8V)" },
+                imageQuery: { type: "STRING", description: "Termo curto de busca visual da peça" },
                 codes: {
                   type: "ARRAY",
                   items: {
@@ -434,7 +540,7 @@ Sua missão:
                   }
                 }
               },
-              required: ["name", "category", "application", "codes"]
+              required: ["name", "category", "application", "imageQuery", "codes"]
             }
           }
         },
@@ -581,10 +687,19 @@ Sua missão:
                 <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-zinc-800 text-zinc-300 border border-zinc-700/70">
                   ${escapeHtml(part.category)}
                 </span>
-                <button onclick="addToQuote('${safePartJson}')"
-                  class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500 text-brand-400 hover:text-white text-xs font-semibold border border-brand-500/30 transition cursor-pointer">
-                  + Lista
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button onclick="openPartPreview('${safePartJson}')"
+                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-semibold border border-zinc-700 transition cursor-pointer" title="Comparar foto/esquema da peça">
+                    <svg class="w-3.5 h-3.5 text-brand-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+                    </svg>
+                    <span>Foto</span>
+                  </button>
+                  <button onclick="addToQuote('${safePartJson}')"
+                    class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500 text-brand-400 hover:text-white text-xs font-semibold border border-brand-500/30 transition cursor-pointer">
+                    + Lista
+                  </button>
+                </div>
               </div>
               <h4 class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">${escapeHtml(part.name)}</h4>
               <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(part.application)}</p>
@@ -598,6 +713,84 @@ Sua missão:
       }).join('');
     }
 
+    // =========================================================================
+    // VISUALIZAÇÃO / COMPARAÇÃO DA PEÇA PARA O MECÂNICO
+    // =========================================================================
+    async function openPartPreview(encodedPart) {
+      const part = JSON.parse(decodeURIComponent(encodedPart));
+      const vehicle = document.getElementById('vehicleTitle').textContent || '';
+      const queryText = `${part.imageQuery || part.name} ${vehicle}`.trim();
+
+      document.getElementById('previewCategory').textContent = part.category || 'Peça';
+      document.getElementById('previewTitle').textContent = part.name || '';
+      document.getElementById('previewApp').textContent = part.application || '';
+      document.getElementById('previewGoogleImagesLink').href =
+        `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(queryText)}`;
+
+      const imgEl = document.getElementById('previewImg');
+      const fallbackEl = document.getElementById('previewFallback');
+
+      imgEl.classList.add('hidden');
+      imgEl.removeAttribute('src');
+      fallbackEl.classList.remove('hidden');
+      fallbackEl.innerHTML = `
+        <div class="w-7 h-7 border-2 border-zinc-700 border-t-brand-500 rounded-full animate-spin"></div>
+        <span class="text-xs text-zinc-400">Buscando foto de referência...</span>
+      `;
+
+      document.getElementById('partPreviewModal').classList.remove('hidden');
+
+      // Busca foto real no Wikimedia Commons (sem exigir chave extra)
+      try {
+        const searchTerms = encodeURIComponent(part.imageQuery || part.name);
+        const wikiUrl = `https://commons.wikimedia.org/w/api.php?action=query&list=search&srnamespace=6&srsearch=${searchTerms}&format=json&origin=*&srlimit=3`;
+        const res = await fetch(wikiUrl);
+        const json = await res.json();
+        const pages = json?.query?.search || [];
+
+        for (const item of pages) {
+          const title = encodeURIComponent(item.title);
+          const infoUrl = `https://commons.wikimedia.org/w/api.php?action=query&titles=${title}&prop=imageinfo&iiprop=url&format=json&origin=*`;
+          const infoRes = await fetch(infoUrl);
+          const infoJson = await infoRes.json();
+          const pageObj = Object.values(infoJson?.query?.pages || {})[0];
+          const imgUrl = pageObj?.imageinfo?.[0]?.url;
+
+          if (imgUrl && /\.(jpg|jpeg|png|webp)$/i.test(imgUrl)) {
+            imgEl.onload = () => {
+              fallbackEl.classList.add('hidden');
+              imgEl.classList.remove('hidden');
+            };
+            imgEl.onerror = () => renderTechnicalSchematic(fallbackEl, part);
+            imgEl.src = imgUrl;
+            return;
+          }
+        }
+        renderTechnicalSchematic(fallbackEl, part);
+      } catch (e) {
+        renderTechnicalSchematic(fallbackEl, part);
+      }
+    }
+
+    function renderTechnicalSchematic(container, part) {
+      const firstCode = part.codes?.[0] ? `${part.codes[0].brand} ${part.codes[0].code}` : 'Referência técnica';
+      container.innerHTML = `
+        <svg class="w-28 h-20 text-brand-400" viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="2.2">
+          <rect x="14" y="16" width="92" height="48" rx="10" class="stroke-zinc-700 fill-zinc-900" />
+          <circle cx="38" cy="40" r="11" class="stroke-brand-400" />
+          <circle cx="38" cy="40" r="3.5" class="fill-brand-400" />
+          <path d="M49 40 H78" stroke-linecap="round" />
+          <circle cx="84" cy="40" r="8" class="stroke-zinc-400" />
+        </svg>
+        <p class="text-xs font-semibold text-zinc-200">${escapeHtml(part.name)}</p>
+        <p class="text-[11px] text-zinc-400 max-w-xs">Foto direta não encontrada no acervo aberto. Use o botão <strong>"Abrir fotos no Google"</strong> abaixo ou confira o código <span class="font-mono text-brand-400">${escapeHtml(firstCode)}</span>.</p>
+      `;
+    }
+
+    function closePartPreview() {
+      document.getElementById('partPreviewModal').classList.add('hidden');
+    }
+
     function copyText(code, brand) {
       navigator.clipboard.writeText(code);
       showToast(`Código ${brand}: ${code} copiado!`);
@@ -608,7 +801,7 @@ Sua missão:
       document.getElementById('toastText').textContent = msg;
       toast.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
     }
 
     function addToQuote(encodedPart) {
@@ -669,7 +862,7 @@ Sua missão:
             <h5 class="text-sm font-bold text-white">${escapeHtml(item.name)}</h5>
             <p class="text-xs font-mono text-zinc-400 mt-1">${escapeHtml(item.codes)}</p>
           </div>
-          <button onclick="removeFromQuote(${item.id})" class="text-zinc-500 hover:text-red-400 p-1">✕</button>
+          <button onclick="removeFromQuote(${item.id})" class="text-zinc-500 hover:text-red-400 p-1 cursor-pointer">✕</button>
         </div>
       `).join('');
     }
