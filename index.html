@@ -237,11 +237,11 @@
           <button onclick="closeApiModal()" class="text-zinc-400 hover:text-white">✕</button>
         </div>
         <p class="text-xs text-zinc-400 leading-relaxed">
-          Cole abaixo sua chave gratuita do Google AI Studio. Ela fica salva apenas no seu navegador/celular.
+          Cole abaixo sua chave do Google AI Studio. Ela fica salva apenas no seu navegador/celular.
         </p>
         <div>
-          <label class="block text-[11px] font-semibold uppercase text-zinc-400 mb-1">Sua API Key (AIzaSy...)</label>
-          <input type="password" id="apiKeyInput" placeholder="Cole sua chave AIzaSy... aqui"
+          <label class="block text-[11px] font-semibold uppercase text-zinc-400 mb-1">Sua API Key</label>
+          <input type="password" id="apiKeyInput" placeholder="Cole sua chave aqui"
             class="w-full bg-zinc-950 border border-zinc-700 focus:border-brand-500 rounded-xl px-3 py-2.5 text-sm text-white font-mono outline-none" />
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
@@ -287,11 +287,6 @@
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURAÇÃO DA API:
-    // Se quiser deixar sua chave fixa no código (para uso pessoal/privado),
-    // cole ela entre as aspas abaixo. Caso deixe vazio, o app pede na tela.
-    // =========================================================================
     const CHAVE_API_FIXA = ""; 
 
     let currentParts = [];
@@ -372,7 +367,6 @@
       lastQueryPayload = { brand, model, year, engine, part };
       const cacheKey = 'j_auto_cache_' + JSON.stringify(lastQueryPayload).toLowerCase();
 
-      // Verifica Cache Local para abertura instantânea (0ms)
       const cachedData = localStorage.getItem(cacheKey);
       if (cachedData) {
         try {
@@ -448,19 +442,21 @@ Sua missão:
       };
 
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`;
         
         const response = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [{ role: 'user', parts: [{ text: `Pesquisa: ${userQuery}` }] }],
             generationConfig: {
               temperature: 0.1,
               responseMimeType: "application/json",
-              responseSchema: schema,
-              thinkingConfig: { thinkingBudget: 0 } // Zera o tempo de raciocínio para resposta imediata
+              responseSchema: schema
             }
           })
         });
@@ -475,7 +471,6 @@ Sua missão:
 
         const parsed = JSON.parse(rawText);
         
-        // Salva no cache para próximas consultas instantâneas
         try { localStorage.setItem(cacheKey, JSON.stringify(parsed)); } catch (e) {}
 
         renderResults(parsed, false);
