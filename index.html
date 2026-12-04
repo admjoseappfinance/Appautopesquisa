@@ -300,6 +300,7 @@
           <ul class="list-disc pl-4 space-y-1 text-zinc-400 text-[11px]">
             <li>Aceita arquivos <strong class="text-zinc-200">.xlsx, .xls ou .csv</strong> mesmo sem formatação padrão.</li>
             <li>Se uma célula tiver <strong class="text-zinc-200">vários códigos juntos</strong> (ex.: <span class="font-mono text-brand-400">3144 / MB1122 / NBJ1002</span>) ligados ao mesmo valor, todos são mapeados individualmente.</li>
+            <li>Quando um código repetir com preços diferentes, o app calcula a <strong class="text-zinc-200">média e adiciona um pequeno acréscimo</strong>.</li>
             <li>Os dados ficam salvos apenas no seu aparelho/navegador.</li>
           </ul>
         </div>
@@ -437,7 +438,7 @@
     }
 
     // =========================================================================
-    // LEITOR DE PLANILHAS EXCEL / CSV (CÓDIGOS MÚLTIPLOS -> PREÇO E ESTOQUE)
+    // LEITOR DE PLANILHAS EXCEL / CSV (CÓDIGOS REPETIDOS -> MÉDIA + ACRÉSCIMO)
     // =========================================================================
     let priceCatalog = JSON.parse(localStorage.getItem('j_auto_price_catalog') || '{}');
     let sheetMeta = JSON.parse(localStorage.getItem('j_auto_sheet_meta') || 'null');
@@ -481,7 +482,6 @@
       if (typeof val === 'number' && !isNaN(val) && val > 0) return val;
       const str = String(val || '').trim();
       if (!str) return null;
-      // Aceita formatos como "R$ 45,90", "45,90", "1.250,00" ou "45.90"
       const match = str.match(/(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d+\.\d{2})/i);
       if (!match) return null;
       let numStr = match[1];
@@ -492,6 +492,19 @@
       }
       const parsed = parseFloat(numStr);
       return !isNaN(parsed) && parsed > 0 ? parsed : null;
+    }
+
+    function calculateFinalPriceWithMargin(prices) {
+      if (!prices || prices.length === 0) return { price: 0, isAveraged: false };
+      if (prices.length === 1) {
+        return { price: Number(prices[0].toFixed(2)), isAveraged: false };
+      }
+      const sum = prices.reduce((acc, p) => acc + p, 0);
+      const avg = sum / prices.length;
+      // Adiciona um pequeno acréscimo (12,5%, mínimo de R$ 1,00) sobre a média quando há repetição com valores diferentes
+      const extra = Math.max(1, avg * 0.125);
+      const adjusted = Math.round((avg + extra) * 100) / 100;
+      return { price: adjusted, isAveraged: true };
     }
 
     function handleExcelUpload(event) {
@@ -508,14 +521,13 @@
         try {
           const data = new Uint8Array(e.target.result);
           const workbook = XLSX.read(data, { type: 'array' });
-          const newMap = {};
+          const groupedByCode = {};
 
           workbook.SheetNames.forEach(sheetName => {
             const sheet = workbook.Sheets[sheetName];
             const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
             if (!rows || rows.length === 0) return;
 
-            // Detecta colunas por cabeçalho se existirem
             let codeColIdx = -1;
             let priceColIdx = -1;
             let stockColIdx = -1;
@@ -535,7 +547,6 @@
               const row = rows[r];
               if (!row || row.every(cell => String(cell).trim() === '')) continue;
 
-              // 1. Descobre o preço da linha
               let price = null;
               if (priceColIdx !== -1) {
                 price = parseBrazilianPrice(row[priceColIdx]);
@@ -552,17 +563,14 @@
               }
               if (price === null) continue;
 
-              // 2. Descobre estoque opcional
               let stock = null;
               if (stockColIdx !== -1 && row[stockColIdx] !== '') {
                 const st = parseInt(String(row[stockColIdx]).replace(/[^\d-]/g, ''), 10);
                 if (!isNaN(st)) stock = st;
               }
 
-              // 3. Descobre descrição opcional
               const desc = descColIdx !== -1 ? String(row[descColIdx] || '').trim() : '';
 
-              // 4. Extrai TODOS os códigos vinculados na linha (inclusive múltiplos códigos na mesma célula)
               const candidateCells = codeColIdx !== -1
                 ? [row[codeColIdx]]
                 : row.filter((_, idx) => idx !== priceColIdx && idx !== stockColIdx && idx !== descColIdx);
@@ -571,7 +579,6 @@
                 const rawCell = String(cellVal || '').trim();
                 if (!rawCell) return;
 
-                // Divide múltiplos códigos separados por /, ;, |, vírgula, quebra de linha ou espaços
                 const tokens = rawCell
                   .split(/[\n\r;,|/\\]+|\s{2,}|\s+-\s+/)
                   .flatMap(part => part.split(/\s+/))
@@ -579,20 +586,41 @@
                   .filter(t => t.length >= 3 && t.length <= 24);
 
                 tokens.forEach(token => {
-                  // Ignora palavras comuns sem números se houver muitas
                   if (!/\d/.test(token) && token.length < 5) return;
                   const norm = normalizeCode(token);
                   if (norm.length >= 3) {
-                    newMap[norm] = {
-                      price,
-                      stock,
-                      desc,
-                      rawCode: token
-                    };
+                    if (!groupedByCode[norm]) {
+                      groupedByCode[norm] = {
+                        prices: [],
+                        stock: null,
+                        desc: '',
+                        rawCode: token
+                      };
+                    }
+                    groupedByCode[norm].prices.push(price);
+                    if (stock !== null) {
+                      groupedByCode[norm].stock = (groupedByCode[norm].stock || 0) + stock;
+                    }
+                    if (!groupedByCode[norm].desc && desc) {
+                      groupedByCode[norm].desc = desc;
+                    }
                   }
                 });
               });
             }
+          });
+
+          const newMap = {};
+          Object.keys(groupedByCode).forEach(norm => {
+            const entry = groupedByCode[norm];
+            const calc = calculateFinalPriceWithMargin(entry.prices);
+            newMap[norm] = {
+              price: calc.price,
+              isAveraged: calc.isAveraged,
+              stock: entry.stock,
+              desc: entry.desc,
+              rawCode: entry.rawCode
+            };
           });
 
           const totalMapped = Object.keys(newMap).length;
@@ -1038,7 +1066,7 @@ Sua missão:
           <div class="mt-2 bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
             <div>
               <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                Valor na Planilha (${escapeHtml(storeMatch.matchedBrand)} ${escapeHtml(storeMatch.matchedCode)})
+                Valor na Planilha (${escapeHtml(storeMatch.matchedBrand)} ${escapeHtml(storeMatch.matchedCode)})${storeMatch.isAveraged ? ' • Média + Acréscimo' : ''}
               </span>
               <span class="text-sm font-extrabold text-white">${formatBRL(storeMatch.price)}</span>
             </div>
@@ -1057,7 +1085,7 @@ Sua missão:
               <div class="min-w-0 pr-2">
                 <span class="block text-[10px] font-bold uppercase text-zinc-400">${escapeHtml(c.brand)}</span>
                 <span class="font-mono text-xs sm:text-sm font-bold text-brand-400 select-all">${escapeHtml(c.code)}</span>
-                ${directCodeMatch ? `<span class="block text-[11px] font-bold text-emerald-400">${formatBRL(directCodeMatch.price)}</span>` : ''}
+                ${directCodeMatch ? `<span class="block text-[11px] font-bold text-emerald-400">${formatBRL(directCodeMatch.price)}${directCodeMatch.isAveraged ? ' (média+)' : ''}</span>` : ''}
               </div>
               <button onclick="copyText('${escapeHtml(c.code)}', '${escapeHtml(c.brand)}')"
                 class="shrink-0 p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700/70 transition cursor-pointer" title="Copiar código">
