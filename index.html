@@ -190,8 +190,8 @@
         <!-- Linha 2: Código de Fabricante / Peça / Apelido ou Dica da Foto + Botão -->
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="flex-1">
-            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Código, Peça, Apelido ou Dica sobre a Foto</label>
-            <input type="text" id="inputPart" placeholder="Ex: 3144, morceguinho, cebolinha, ou dica: 'da roda traseira / 2 pinos'..."
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Código, Peça, Apelido ou Marca da Peça</label>
+            <input type="text" id="inputPart" placeholder="Ex: 3144, pivô marca Perfect, morceguinho, cebolinha..."
               class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
           </div>
 
@@ -213,6 +213,10 @@
             class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             Código "3144" (Equivalências & Carros)
           </button>
+          <button type="button" onclick="fillExample('Fiat', 'Palio', '', '1.0 Fire', 'pivô marca Perfect')"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
+            Palio Fire • Pivô Perfect
+          </button>
           <button type="button" onclick="fillExample('Fiat', 'Uno', '2012', '1.0 Fire', 'morceguinho')"
             class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             Uno Fire • "Morceguinho"
@@ -220,10 +224,6 @@
           <button type="button" onclick="fillExample('Volkswagen', 'Gol G5', '2011', '1.6', 'cebolinha de oleo')"
             class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             Gol G5 • "Cebolinha"
-          </button>
-          <button type="button" onclick="fillExample('Honda', 'CG 160 Titan', '2022', '160', '')"
-            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
-            CG 160 • Revisão Completa
           </button>
         </div>
       </form>
@@ -501,7 +501,6 @@
       }
       const sum = prices.reduce((acc, p) => acc + p, 0);
       const avg = sum / prices.length;
-      // Adiciona um pequeno acréscimo (12,5%, mínimo de R$ 1,00) sobre a média quando há repetição com valores diferentes
       const extra = Math.max(1, avg * 0.125);
       const adjusted = Math.round((avg + extra) * 100) / 100;
       return { price: adjusted, isAveraged: true };
@@ -836,7 +835,7 @@
 
       const cacheKey = hasPhoto
         ? null
-        : 'j_auto_cache_v7_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
+        : 'j_auto_cache_v8_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
 
       if (cacheKey) {
         const cachedData = localStorage.getItem(cacheKey);
@@ -859,7 +858,7 @@
       const apiKey = getApiKey();
       const cacheKey = lastQueryPayload.photoBase64
         ? null
-        : 'j_auto_cache_v7_' + JSON.stringify({
+        : 'j_auto_cache_v8_' + JSON.stringify({
             brand: lastQueryPayload.brand,
             model: lastQueryPayload.model,
             year: lastQueryPayload.year,
@@ -878,39 +877,47 @@
       document.getElementById('errorState').classList.add('hidden');
       document.getElementById('searchBtn').disabled = true;
 
-      const infoLines = [
-        payload.brand && `Marca do veículo: ${payload.brand}`,
+      const vehicleInfo = [
+        payload.brand && `Marca: ${payload.brand}`,
         payload.model && `Modelo: ${payload.model}`,
         payload.year && `Ano: ${payload.year}`,
-        payload.engine && `Motor: ${payload.engine}`,
-        payload.part && `Código / Peça / Apelido / Observação: ${payload.part}`
+        payload.engine && `Motor: ${payload.engine}`
       ].filter(Boolean);
 
+      const hasVehicleConstraint = vehicleInfo.length > 0;
+      const vehicleRuleBlock = hasVehicleConstraint
+        ? `VEÍCULO INFORMADO PELO USUÁRIO (OBRIGATÓRIO RESPEITAR): ${vehicleInfo.join(' | ')}.\nATENÇÃO: NÃO mude o veículo informado! Mesmo que a foto pareça semelhante a outro carro, identifique a peça EXCLUSIVAMENTE para o veículo informado acima.`
+        : `Nenhum veículo específico foi preenchido nos campos superiores — identifique o veículo/aplicação pela foto ou código informado.`;
+
+      const partLine = payload.part ? `Peça / Código / Apelido / Marca solicitada: ${payload.part}` : '';
+
       const promptText = payload.photoBase64
-        ? `Analise a foto da peça enviada e combine com as informações informadas pelo usuário (se houver):\n${infoLines.length ? infoLines.join('\n') : 'Nenhuma informação extra informada — identifique a peça apenas pela foto.'}`
-        : `Pesquisa: ${infoLines.join(' | ')}`;
+        ? `${vehicleRuleBlock}\n${partLine}\nAnalise a foto da peça enviada junto com essas informações e liste a peça exata e seus códigos de fabricantes (incluindo Perfect quando aplicável).`
+        : `${vehicleRuleBlock}\n${partLine}`;
 
       const systemPrompt = `Você é o motor de busca ultrarrápido de peças, visão por câmera e códigos cruzados do catálogo brasileiro "J auto pesquisa".
-Sua missão:
-1. IDENTIFICAÇÃO POR FOTO + TEXTO: Quando uma foto da peça for enviada, examine formato, conectores, pinos, furação, buchas, roscas, estrias, desgaste e qualquer marcação visível, combinando com as informações extras que o usuário escrever (marca, modelo, ano, motor, posição ou dica).
-2. BUSCA POR CÓDIGO DE FABRICANTE (CROSS-REFERENCE): Se o usuário informar um código de peça de qualquer marca (ex: "3144" da Sampel), identifique a peça e traga os códigos equivalentes de outras marcas líderes do mercado brasileiro (Sampel, Mobensani, Nakata, Axios, Cofap, Monroe, TRW, Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, SKF, NSK, Denso, Magneti Marelli, MTE-Thomson, Gauss, Original OEM).
-3. CARROS / VEÍCULOS COMPATÍVEIS: Em TODA peça encontrada, preencha "compatibleVehicles" com os carros, motos ou utilitários compatíveis e anos/motores.
-4. VOCABULÁRIO POPULAR DE OFICINA: Traduza gírias e apelidos populares (ex: "morceguinho", "cebolinha do óleo", "cebolão", "cachimbo", "burrinho de freio", "pivo", "bieleta", "trizeta", "atuador", "kit relação") para o nome técnico correto.
-5. Seja conciso e direto para resposta rápida. Nunca invente códigos falsos.`;
+Regras críticas:
+1. HIERARQUIA ABSOLUTA DO VEÍCULO: Se o usuário preencheu Marca, Modelo, Ano ou Motor do veículo (ex: Palio Fire), você DEVE manter 100% do foco nesse veículo. Jamais troque o veículo informado por outro (ex: nunca sugira Vectra se o usuário informou Palio) por causa da aparência da foto ou do nome de uma marca de autopeça.
+2. MARCAS LÍDERES DO MERCADO BRASILEIRO (INCLUINDO PERFECT): Sempre inclua códigos reais das principais fabricantes do Brasil, dando atenção especial à **Perfect** (linha completa de suspensão, pivôs, terminais, axiais, bieletas, bandejas, homocinéticas, rolamentos, amortecedores), além de Nakata, TRW, Cofap, Monroe, Sampel, Mobensani, Axios, Viemar, DriveTech, SKF, NSK, Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, Denso, Magneti Marelli, MTE-Thomson, Gauss e Original OEM.
+   - Se o usuário mencionar o nome de uma fabricante na busca (ex: "marca Perfect"), priorize o código da **Perfect** em primeiro lugar na lista de códigos da peça correspondente ao veículo informado.
+3. IDENTIFICAÇÃO POR FOTO + TEXTO: Combine o tipo de peça visto na foto (ex: pivô de suspensão, terminal de direção, bieleta, pastilha) com o veículo informado pelo usuário para entregar a aplicação e os códigos exatos daquele carro.
+4. CARROS / VEÍCULOS COMPATÍVEIS: Em TODA peça encontrada, preencha "compatibleVehicles" com os carros, motos ou utilitários compatíveis e anos/motores.
+5. VOCABULÁRIO POPULAR DE OFICINA: Traduza gírias e apelidos populares (ex: "morceguinho", "cebolinha do óleo", "cebolão", "cachimbo", "burrinho de freio", "pivo", "bieleta", "trizeta", "atuador", "kit relação") para o nome técnico correto.
+6. Nunca invente códigos falsos.`;
 
       const schema = {
         type: "OBJECT",
         properties: {
-          vehicleSummary: { type: "STRING", description: "Peça identificada na foto/código/busca e aplicação principal" },
-          technicalNotes: { type: "STRING", description: "Detalhes visuais observados na foto, compatibilidade e equivalências" },
+          vehicleSummary: { type: "STRING", description: "Peça identificada e veículo/aplicação principal" },
+          technicalNotes: { type: "STRING", description: "Detalhes técnicos, posição/lado, compatibilidade e equivalências" },
           parts: {
             type: "ARRAY",
             items: {
               type: "OBJECT",
               properties: {
                 name: { type: "STRING", description: "Nome técnico + (nome popular ou código se aplicável)" },
-                category: { type: "STRING", description: "Ex: Suspensão, Motor, Freios, Filtros, Ignição, Elétrica, Transmissão" },
-                application: { type: "STRING", description: "Aplicação direta (ex: Dianteiro Esquerdo, Motor Fire 1.0 8V)" },
+                category: { type: "STRING", description: "Ex: Suspensão, Direção, Motor, Freios, Filtros, Ignição, Elétrica, Transmissão" },
+                application: { type: "STRING", description: "Aplicação direta (ex: Dianteiro Esquerdo/Direito, Motor Fire 1.0 8V)" },
                 compatibleVehicles: { type: "STRING", description: "Lista resumida dos carros/motos compatíveis e anos/motores" },
                 codes: {
                   type: "ARRAY",
