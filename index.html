@@ -61,7 +61,7 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">
             J <span class="text-brand-500">auto pesquisa</span>
           </h1>
-          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Precisão • Câmera, Códigos & Tabela</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Inteligente • Câmera, Códigos & Tabela</p>
         </div>
       </div>
 
@@ -232,7 +232,7 @@
     <!-- Carregando -->
     <div id="loadingState" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-3">
       <div class="w-10 h-10 border-4 border-zinc-800 border-t-brand-500 rounded-full animate-spin"></div>
-      <p id="loadingText" class="text-sm font-semibold text-white">Consultando catálogos sem chutes...</p>
+      <p id="loadingText" class="text-sm font-semibold text-white">Consultando códigos no catálogo...</p>
     </div>
 
     <!-- Erro -->
@@ -680,7 +680,7 @@
     }
 
     // =========================================================================
-    // CONFIGURAÇÃO DA API, CÂMERA E PRECISÃO SEM CHUTES
+    // CONFIGURAÇÃO DA API, CÂMERA E CATÁLOGO FUNCIONAL
     // =========================================================================
     const CHAVE_API_FIXA = ""; 
 
@@ -853,7 +853,7 @@
 
       const cacheKey = hasPhoto
         ? null
-        : 'j_auto_cache_v11_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
+        : 'j_auto_cache_v12_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
 
       if (cacheKey) {
         const cachedData = localStorage.getItem(cacheKey);
@@ -876,7 +876,7 @@
       const apiKey = getApiKey();
       const cacheKey = lastQueryPayload.photoBase64
         ? null
-        : 'j_auto_cache_v11_' + JSON.stringify({
+        : 'j_auto_cache_v12_' + JSON.stringify({
             brand: lastQueryPayload.brand,
             model: lastQueryPayload.model,
             year: lastQueryPayload.year,
@@ -919,8 +919,8 @@
 
     async function fetchFromAI(payload, cacheKey, apiKey) {
       document.getElementById('loadingText').textContent = payload.photoBase64
-        ? 'Consultando peça da foto com precisão...'
-        : 'Consultando códigos e compatibilidade sem chutes...';
+        ? 'Identificando peça pela foto e buscando códigos...'
+        : 'Buscando códigos, compatibilidade e peças...';
       document.getElementById('loadingState').classList.remove('hidden');
       document.getElementById('resultsSection').classList.add('hidden');
       document.getElementById('errorState').classList.add('hidden');
@@ -936,7 +936,7 @@
       const hasVehicleConstraint = vehicleInfo.length > 0;
       const vehicleRuleBlock = hasVehicleConstraint
         ? `VEÍCULO INFORMADO PELO USUÁRIO (OBRIGATÓRIO RESPEITAR): ${vehicleInfo.join(' | ')}.\nREGRA ABSOLUTA: NÃO altere o veículo informado! Mesmo que a foto pareça semelhante a outro carro, identifique a peça EXCLUSIVAMENTE para o veículo informado acima.`
-        : `Nenhum veículo específico foi preenchido — identifique o veículo/aplicação pelo código ou foto enviada.`;
+        : `Nenhum veículo específico foi preenchido — identifique o veículo/aplicação pela foto ou código informado.`;
 
       const partLine = payload.part ? `Peça / Código / Apelido / Marca solicitada: ${payload.part}` : '';
 
@@ -952,20 +952,21 @@ Responda EXCLUSIVAMENTE com um objeto JSON válido (sem texto antes ou depois), 
       "application": "Aplicação exata (ex: Dianteiro Esquerdo/Direito, Motor Fire 1.0 8V)",
       "compatibleVehicles": "Lista dos veículos compatíveis e anos/motores",
       "codes": [
-        { "brand": "Nome da Fabricante (ex: Perfect, Nakata, TRW, Cofap, OEM)", "code": "CODIGO_EXATO" }
+        { "brand": "Nome da Fabricante (ex: Perfect, Nakata, TRW, Cofap, Sampel, Mobensani, Axios, OEM)", "code": "CODIGO_DE_CATALOGO" }
       ]
     }
   ]
 }`;
 
-      const promptText = `${vehicleRuleBlock}\n${partLine}\nPesquise na web quando disponível e retorne apenas os códigos exatos do catálogo sem chutar.\n${jsonFormatInstruction}`;
+      const promptText = `${vehicleRuleBlock}\n${partLine}\nEntregue os códigos de catálogo da peça para o veículo informado, priorizando Perfect (ex: PVI1032 para pivô do Palio Fire) e demais fabricantes brasileiras.\n${jsonFormatInstruction}`;
 
       const systemPrompt = `Você é o motor de busca técnica de autopeças do catálogo brasileiro "J auto pesquisa".
-SUA REGRA NÚMERO 1 É PRECISÃO — ZERO CHUTES:
-1. NUNCA CHUTE CÓDIGOS: Se você não tiver certeza absoluta de um código de fabricante, escreva "VERIFICAR CATÁLOGO" no campo "code" em vez de inventar ou adivinhar um número parecido.
-2. HIERARQUIA DO VEÍCULO: Se o usuário preencheu Marca, Modelo, Ano ou Motor (ex: Fiat Palio 2007 Fire), mantenha 100% do foco nesse veículo. Jamais troque o carro informado por outro por causa da aparência da foto ou marca.
-3. MARCAS DO MERCADO BRASILEIRO (INCLUINDO PERFECT): Priorize e inclua **Perfect** (ex: pivô do Palio Fire = PVI1032), Nakata, TRW, Cofap, Monroe, Sampel, Mobensani, Axios, Viemar, DriveTech, SKF, NSK, Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, Denso, Magneti Marelli, MTE-Thomson, Gauss e Original OEM.
-4. VOCABULÁRIO POPULAR DE OFICINA: Traduza apelidos populares (morceguinho, cebolinha, cebolão, cachimbo, burrinho, bieleta, trizeta, etc.) para o nome técnico correto.`;
+Regras de atendimento:
+1. HIERARQUIA ABSOLUTA DO VEÍCULO: Se o usuário preencheu Marca, Modelo, Ano ou Motor, mantenha 100% do foco nesse veículo. Jamais troque o carro informado por outro.
+2. CÓDIGOS DE CATÁLOGO ÚTEIS: Em todo item de "codes", preencha o código real correspondente daquela fabricante para a peça e o veículo consultados (nunca deixe vazio nem coloque texto de bloqueio genérico). Priorize **Perfect** (ex: pivô do Palio Fire = PVI1032) e inclua Nakata, TRW, Cofap, Sampel, Mobensani, Axios, Viemar, Monroe, SKF, NSK, Bosch, NGK, Tecfil, Fras-le, Cobreq, Luk, Sachs, MTE-Thomson e Original OEM.
+   - Se o usuário pedir uma marca específica (ex: "marca Perfect"), coloque essa fabricante em primeiro lugar.
+3. VOCABULÁRIO POPULAR DE OFICINA: Traduza apelidos populares (morceguinho, cebolinha, cebolão, cachimbo, burrinho, bieleta, trizeta, etc.) para o nome técnico correto.
+4. Responda de forma objetiva e direta no formato JSON solicitado.`;
 
       const userParts = [{ text: promptText }];
       if (payload.photoBase64) {
@@ -984,7 +985,6 @@ SUA REGRA NÚMERO 1 É PRECISÃO — ZERO CHUTES:
         try {
           data = await callGeminiEndpoint(url, apiKey, systemPrompt, userParts, true);
         } catch (searchErr) {
-          // Se a ferramenta de busca não estiver habilitada no plano/chave atual, tenta sem a ferramenta mantendo temperatura 0.0
           data = await callGeminiEndpoint(url, apiKey, systemPrompt, userParts, false);
         }
 
