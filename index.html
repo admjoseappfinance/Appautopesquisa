@@ -61,7 +61,7 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">
             J <span class="text-brand-500">auto pesquisa</span>
           </h1>
-          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Turbo IA • Câmera, Códigos & Tabela</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Web Real • Câmera, Códigos & Tabela</p>
         </div>
       </div>
 
@@ -113,7 +113,7 @@
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <h2 class="text-sm sm:text-base font-bold text-white">Pesquisar por Câmera, Código ou Veículo</h2>
-          <p class="text-xs text-zinc-400">Tire uma foto da peça (sozinha ou junto com dados do carro), digite um código (<em>3144</em>) ou apelido popular.</p>
+          <p class="text-xs text-zinc-400">Consulta direta em catálogos na internet para códigos reais (Perfect, Nakata, TRW, Cofap, Sampel, etc.).</p>
         </div>
         <button type="button" onclick="clearForm()" class="text-xs text-zinc-400 hover:text-brand-400 transition cursor-pointer">
           Limpar tudo
@@ -170,7 +170,7 @@
 
           <div>
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Modelo</label>
-            <input type="text" id="inputModel" placeholder="Ex: Gol, Uno, CG 160"
+            <input type="text" id="inputModel" placeholder="Ex: Palio, Gol, Uno"
               class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
           </div>
 
@@ -191,7 +191,7 @@
         <div class="flex flex-col sm:flex-row gap-2.5">
           <div class="flex-1">
             <label class="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1">Código, Peça, Apelido ou Marca da Peça</label>
-            <input type="text" id="inputPart" placeholder="Ex: 3144, pivô marca Perfect, morceguinho, cebolinha..."
+            <input type="text" id="inputPart" placeholder="Ex: PVI1032, 3144, pivô marca Perfect, morceguinho..."
               class="w-full bg-zinc-950 border border-zinc-800 focus:border-brand-500 focus:ring-1 focus:ring-brand-500 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-zinc-600 outline-none transition" />
           </div>
 
@@ -209,13 +209,13 @@
         <!-- Exemplos Rápidos -->
         <div class="pt-1 flex items-center gap-1.5 overflow-x-auto no-scrollbar text-xs">
           <span class="text-zinc-500 shrink-0">Testar:</span>
-          <button type="button" onclick="fillExample('', '', '', '', '3144')"
-            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
-            Código "3144" (Equivalências & Carros)
-          </button>
           <button type="button" onclick="fillExample('Fiat', 'Palio', '', '1.0 Fire', 'pivô marca Perfect')"
             class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
             Palio Fire • Pivô Perfect
+          </button>
+          <button type="button" onclick="fillExample('', '', '', '', '3144')"
+            class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
+            Código "3144" (Equivalências)
           </button>
           <button type="button" onclick="fillExample('Fiat', 'Uno', '2012', '1.0 Fire', 'morceguinho')"
             class="shrink-0 px-2.5 py-1 rounded-lg bg-zinc-800/80 hover:bg-zinc-800 text-zinc-300 border border-zinc-700/60 transition cursor-pointer">
@@ -232,7 +232,7 @@
     <!-- Carregando -->
     <div id="loadingState" class="hidden py-10 flex flex-col items-center justify-center text-center space-y-3">
       <div class="w-10 h-10 border-4 border-zinc-800 border-t-brand-500 rounded-full animate-spin"></div>
-      <p id="loadingText" class="text-sm font-semibold text-white">Analisando peça e buscando códigos...</p>
+      <p id="loadingText" class="text-sm font-semibold text-white">Consultando catálogos na internet...</p>
     </div>
 
     <!-- Erro -->
@@ -248,10 +248,10 @@
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-brand-500/20 text-brand-400 border border-brand-500/30">
-              Identificação
+              Catálogo Verificado
             </span>
             <span id="cacheBadge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-              ⚡ Instantâneo (Cache)
+              ⚡ Cache Salvo
             </span>
             <h3 id="vehicleTitle" class="text-base sm:text-lg font-bold text-white"></h3>
           </div>
@@ -259,7 +259,7 @@
         </div>
 
         <div class="flex items-center gap-2 self-start sm:self-center">
-          <button id="refreshBtn" onclick="forceRefreshSearch()" title="Atualizar direto na IA"
+          <button id="refreshBtn" onclick="forceRefreshSearch()" title="Pesquisar novamente na web"
             class="hidden px-2.5 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs text-zinc-300 border border-zinc-700 transition cursor-pointer">
             ↻ Atualizar
           </button>
@@ -299,7 +299,7 @@
           <p class="font-semibold text-white">Como o leitor inteligente funciona:</p>
           <ul class="list-disc pl-4 space-y-1 text-zinc-400 text-[11px]">
             <li>Aceita arquivos <strong class="text-zinc-200">.xlsx, .xls ou .csv</strong> mesmo sem formatação padrão.</li>
-            <li>Se uma célula tiver <strong class="text-zinc-200">vários códigos juntos</strong> (ex.: <span class="font-mono text-brand-400">3144 / MB1122 / NBJ1002</span>) ligados ao mesmo valor, todos são mapeados individualmente.</li>
+            <li>Se uma célula tiver <strong class="text-zinc-200">vários códigos juntos</strong> (ex.: <span class="font-mono text-brand-400">PVI1032 / N6058 / PS959</span>) ligados ao mesmo valor, todos são mapeados individualmente.</li>
             <li>Quando um código repetir com preços diferentes, o app calcula a <strong class="text-zinc-200">média e adiciona um pequeno acréscimo</strong>.</li>
             <li>Os dados ficam salvos apenas no seu aparelho/navegador.</li>
           </ul>
@@ -680,7 +680,7 @@
     }
 
     // =========================================================================
-    // CONFIGURAÇÃO DA API, CÂMERA E LÓGICA DO CATÁLOGO
+    // CONFIGURAÇÃO DA API, CÂMERA E PESQUISA WEB EM TEMPO REAL
     // =========================================================================
     const CHAVE_API_FIXA = ""; 
 
@@ -801,6 +801,24 @@
       removePhoto();
     }
 
+    function extractJsonFromResponse(rawText) {
+      const cleaned = String(rawText || '').trim();
+      try {
+        return JSON.parse(cleaned);
+      } catch (e) {
+        const fenced = cleaned.match(/```(?:json)?\s*([\s\S]*?)```/i);
+        if (fenced && fenced[1]) {
+          return JSON.parse(fenced[1].trim());
+        }
+        const firstBrace = cleaned.indexOf('{');
+        const lastBrace = cleaned.lastIndexOf('}');
+        if (firstBrace !== -1 && lastBrace > firstBrace) {
+          return JSON.parse(cleaned.slice(firstBrace, lastBrace + 1));
+        }
+        throw new Error('Não foi possível ler a resposta estruturada da busca.');
+      }
+    }
+
     async function handleSearch(e) {
       if (e) e.preventDefault();
 
@@ -835,7 +853,7 @@
 
       const cacheKey = hasPhoto
         ? null
-        : 'j_auto_cache_v8_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
+        : 'j_auto_cache_v9_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
 
       if (cacheKey) {
         const cachedData = localStorage.getItem(cacheKey);
@@ -858,7 +876,7 @@
       const apiKey = getApiKey();
       const cacheKey = lastQueryPayload.photoBase64
         ? null
-        : 'j_auto_cache_v8_' + JSON.stringify({
+        : 'j_auto_cache_v9_' + JSON.stringify({
             brand: lastQueryPayload.brand,
             model: lastQueryPayload.model,
             year: lastQueryPayload.year,
@@ -870,8 +888,8 @@
 
     async function fetchFromAI(payload, cacheKey, apiKey) {
       document.getElementById('loadingText').textContent = payload.photoBase64
-        ? 'Identificando peça pela foto e buscando códigos...'
-        : 'Buscando códigos, compatibilidade e peças...';
+        ? 'Pesquisando peça da foto nos catálogos na internet...'
+        : 'Pesquisando códigos reais nos catálogos online...';
       document.getElementById('loadingState').classList.remove('hidden');
       document.getElementById('resultsSection').classList.add('hidden');
       document.getElementById('errorState').classList.add('hidden');
@@ -886,57 +904,40 @@
 
       const hasVehicleConstraint = vehicleInfo.length > 0;
       const vehicleRuleBlock = hasVehicleConstraint
-        ? `VEÍCULO INFORMADO PELO USUÁRIO (OBRIGATÓRIO RESPEITAR): ${vehicleInfo.join(' | ')}.\nATENÇÃO: NÃO mude o veículo informado! Mesmo que a foto pareça semelhante a outro carro, identifique a peça EXCLUSIVAMENTE para o veículo informado acima.`
-        : `Nenhum veículo específico foi preenchido nos campos superiores — identifique o veículo/aplicação pela foto ou código informado.`;
+        ? `VEÍCULO INFORMADO PELO USUÁRIO (OBRIGATÓRIO RESPEITAR): ${vehicleInfo.join(' | ')}.\nREGRA ABSOLUTA: NÃO altere o veículo informado! Pesquise na internet os códigos reais da peça EXCLUSIVAMENTE para este veículo.`
+        : `Nenhum veículo foi digitado — identifique o veículo/aplicação através da pesquisa na internet pelo código ou foto enviada.`;
 
       const partLine = payload.part ? `Peça / Código / Apelido / Marca solicitada: ${payload.part}` : '';
 
+      const jsonFormatInstruction = `
+Responda EXCLUSIVAMENTE com um objeto JSON válido (sem texto antes ou depois), seguindo exatamente esta estrutura:
+{
+  "vehicleSummary": "Peça identificada e veículo/aplicação principal",
+  "technicalNotes": "Detalhes técnicos, posição/lado, medidas e observações de catálogo",
+  "parts": [
+    {
+      "name": "Nome técnico completo da peça",
+      "category": "Ex: Suspensão, Direção, Motor, Freios, Filtros, Ignição, Elétrica, Transmissão",
+      "application": "Aplicação exata (ex: Dianteiro Esquerdo/Direito, Motor Fire 1.0 8V)",
+      "compatibleVehicles": "Lista dos veículos compatíveis e anos/motores confirmados no catálogo",
+      "codes": [
+        { "brand": "Nome da Fabricante (ex: Perfect, Nakata, TRW, Cofap, OEM)", "code": "CODIGO_EXATO" }
+      ]
+    }
+  ]
+}`;
+
       const promptText = payload.photoBase64
-        ? `${vehicleRuleBlock}\n${partLine}\nAnalise a foto da peça enviada junto com essas informações e liste a peça exata e seus códigos de fabricantes (incluindo Perfect quando aplicável).`
-        : `${vehicleRuleBlock}\n${partLine}`;
+        ? `${vehicleRuleBlock}\n${partLine}\nIdentifique a peça na imagem, use a Pesquisa Google para confirmar o código exato nos catálogos brasileiros (incluindo Perfect, Nakata, TRW, Cofap, Sampel, Mobensani, Original OEM) e retorne o JSON.\n${jsonFormatInstruction}`
+        : `${vehicleRuleBlock}\n${partLine}\nUse a Pesquisa Google para consultar os catálogos brasileiros reais (incluindo Perfect, Nakata, TRW, Cofap, Sampel, Mobensani, Axios, Viemar, Bosch, NGK, Tecfil, Fras-le, Cobreq, Original OEM), confirme os códigos exatos sem chute e retorne o JSON.\n${jsonFormatInstruction}`;
 
-      const systemPrompt = `Você é o motor de busca ultrarrápido de peças, visão por câmera e códigos cruzados do catálogo brasileiro "J auto pesquisa".
-Regras críticas:
-1. HIERARQUIA ABSOLUTA DO VEÍCULO: Se o usuário preencheu Marca, Modelo, Ano ou Motor do veículo (ex: Palio Fire), você DEVE manter 100% do foco nesse veículo. Jamais troque o veículo informado por outro (ex: nunca sugira Vectra se o usuário informou Palio) por causa da aparência da foto ou do nome de uma marca de autopeça.
-2. MARCAS LÍDERES DO MERCADO BRASILEIRO (INCLUINDO PERFECT): Sempre inclua códigos reais das principais fabricantes do Brasil, dando atenção especial à **Perfect** (linha completa de suspensão, pivôs, terminais, axiais, bieletas, bandejas, homocinéticas, rolamentos, amortecedores), além de Nakata, TRW, Cofap, Monroe, Sampel, Mobensani, Axios, Viemar, DriveTech, SKF, NSK, Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, Denso, Magneti Marelli, MTE-Thomson, Gauss e Original OEM.
-   - Se o usuário mencionar o nome de uma fabricante na busca (ex: "marca Perfect"), priorize o código da **Perfect** em primeiro lugar na lista de códigos da peça correspondente ao veículo informado.
-3. IDENTIFICAÇÃO POR FOTO + TEXTO: Combine o tipo de peça visto na foto (ex: pivô de suspensão, terminal de direção, bieleta, pastilha) com o veículo informado pelo usuário para entregar a aplicação e os códigos exatos daquele carro.
-4. CARROS / VEÍCULOS COMPATÍVEIS: Em TODA peça encontrada, preencha "compatibleVehicles" com os carros, motos ou utilitários compatíveis e anos/motores.
-5. VOCABULÁRIO POPULAR DE OFICINA: Traduza gírias e apelidos populares (ex: "morceguinho", "cebolinha do óleo", "cebolão", "cachimbo", "burrinho de freio", "pivo", "bieleta", "trizeta", "atuador", "kit relação") para o nome técnico correto.
-6. Nunca invente códigos falsos.`;
-
-      const schema = {
-        type: "OBJECT",
-        properties: {
-          vehicleSummary: { type: "STRING", description: "Peça identificada e veículo/aplicação principal" },
-          technicalNotes: { type: "STRING", description: "Detalhes técnicos, posição/lado, compatibilidade e equivalências" },
-          parts: {
-            type: "ARRAY",
-            items: {
-              type: "OBJECT",
-              properties: {
-                name: { type: "STRING", description: "Nome técnico + (nome popular ou código se aplicável)" },
-                category: { type: "STRING", description: "Ex: Suspensão, Direção, Motor, Freios, Filtros, Ignição, Elétrica, Transmissão" },
-                application: { type: "STRING", description: "Aplicação direta (ex: Dianteiro Esquerdo/Direito, Motor Fire 1.0 8V)" },
-                compatibleVehicles: { type: "STRING", description: "Lista resumida dos carros/motos compatíveis e anos/motores" },
-                codes: {
-                  type: "ARRAY",
-                  items: {
-                    type: "OBJECT",
-                    properties: {
-                      brand: { type: "STRING" },
-                      code: { type: "STRING" }
-                    },
-                    required: ["brand", "code"]
-                  }
-                }
-              },
-              required: ["name", "category", "application", "compatibleVehicles", "codes"]
-            }
-          }
-        },
-        required: ["vehicleSummary", "technicalNotes", "parts"]
-      };
+      const systemPrompt = `Você é o motor de busca técnica de autopeças do catálogo brasileiro "J auto pesquisa".
+SUA REGRA NÚMERO 1 É PRECISÃO ABSOLUTA — ZERO CHUTES:
+1. USE SEMPRE A PESQUISA GOOGLE: Antes de responder qualquer código, pesquise na web os catálogos oficiais e lojas de autopeças do Brasil para confirmar o número exato da peça (ex: Pivô Palio Fire -> Perfect PVI1032, Nakata N6058, TRW PS959, Cofap PSC03001M). Nunca invente nem aproxime códigos de memória.
+2. HIERARQUIA DO VEÍCULO: Se o usuário informou Marca, Modelo, Ano ou Motor (ex: Palio Fire), respeite 100% esse veículo. Jamais troque o carro informado por outro.
+3. MARCAS OBRIGATÓRIAS DO MERCADO BRASILEIRO: Sempre pesquise e inclua os códigos reais das principais fabricantes do Brasil, dando atenção especial à **Perfect** (suspensão, direção, transmissão, rolamentos), Nakata, TRW, Cofap, Monroe, Sampel, Mobensani, Axios, Viemar, DriveTech, SKF, NSK, Bosch, NGK, Mann-Filter, Tecfil, Wega, Fram, Mahle, Fras-le, Cobreq, Varga, Luk, Sachs, Valeo, Gates, Contitech, Dayco, Denso, Magneti Marelli, MTE-Thomson, Gauss e Original OEM.
+4. VOCABULÁRIO DE OFICINA: Traduza apelidos populares (morceguinho, cebolinha, cebolão, cachimbo, burrinho, bieleta, trizeta, etc.) para o nome técnico antes de buscar no catálogo.
+5. Se um código não for confirmado com certeza na pesquisa, NÃO o inclua.`;
 
       const userParts = [{ text: promptText }];
       if (payload.photoBase64) {
@@ -949,7 +950,7 @@ Regras críticas:
       }
 
       try {
-        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent`;
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent`;
         
         const response = await fetch(url, {
           method: 'POST',
@@ -960,10 +961,9 @@ Regras críticas:
           body: JSON.stringify({
             systemInstruction: { parts: [{ text: systemPrompt }] },
             contents: [{ role: 'user', parts: userParts }],
+            tools: [{ google_search: {} }],
             generationConfig: {
-              temperature: 0.1,
-              responseMimeType: "application/json",
-              responseSchema: schema
+              temperature: 0.0
             }
           })
         });
@@ -973,10 +973,11 @@ Regras críticas:
           throw new Error(data.error?.message || 'Erro ao consultar a API do Gemini.');
         }
 
-        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('A IA não retornou dados válidos.');
+        const candidateParts = data.candidates?.[0]?.content?.parts || [];
+        const rawText = candidateParts.map(p => p.text || '').join('\n').trim();
+        if (!rawText) throw new Error('A pesquisa não retornou dados válidos.');
 
-        const parsed = JSON.parse(rawText);
+        const parsed = extractJsonFromResponse(rawText);
         
         if (cacheKey) {
           try { localStorage.setItem(cacheKey, JSON.stringify(parsed)); } catch (e) {}
@@ -1085,7 +1086,7 @@ Regras críticas:
           </div>
         ` : '';
 
-        const codesHtml = part.codes.map(c => {
+        const codesHtml = (part.codes || []).map(c => {
           const directCodeMatch = priceCatalog[normalizeCode(c.code)];
           return `
             <div class="flex items-center justify-between bg-zinc-950 border ${directCodeMatch ? 'border-emerald-700/60' : 'border-zinc-800/90'} rounded-lg px-2.5 py-1.5">
@@ -1111,7 +1112,7 @@ Regras críticas:
             <div>
               <div class="flex items-start justify-between gap-2">
                 <span class="px-2 py-0.5 text-[10px] font-bold uppercase rounded bg-zinc-800 text-zinc-300 border border-zinc-700/70">
-                  ${escapeHtml(part.category)}
+                  ${escapeHtml(part.category || 'Peça')}
                 </span>
                 <button onclick="addToQuote('${safePartJson}')"
                   class="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-brand-500/15 hover:bg-brand-500 text-brand-400 hover:text-white text-xs font-semibold border border-brand-500/30 transition cursor-pointer">
@@ -1119,7 +1120,7 @@ Regras críticas:
                 </button>
               </div>
               <h4 class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">${escapeHtml(part.name)}</h4>
-              <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(part.application)}</p>
+              <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(part.application || '')}</p>
 
               ${priceBannerHtml}
 
@@ -1158,7 +1159,7 @@ Regras críticas:
         id: Date.now() + Math.random(),
         vehicle,
         name: part.name,
-        codes: part.codes.map(c => `${c.brand}: ${c.code}`).join(' | '),
+        codes: (part.codes || []).map(c => `${c.brand}: ${c.code}`).join(' | '),
         priceText: storeMatch ? formatBRL(storeMatch.price) : ''
       });
       saveQuote();
