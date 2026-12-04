@@ -9,6 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="J auto pesquisa" />
   <title>J auto pesquisa - Catálogo Inteligente</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
@@ -60,13 +61,23 @@
           <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white leading-none truncate">
             J <span class="text-brand-500">auto pesquisa</span>
           </h1>
-          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Turbo IA • Câmera & Códigos Cruzados</p>
+          <p class="text-[11px] text-zinc-400 mt-0.5 truncate">Catálogo Turbo IA • Câmera, Códigos & Tabela</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Botão Discreto Upload Planilha Excel/CSV no topo superior -->
+        <button onclick="openSheetModal()" id="sheetStatusBtn" title="Importar planilha Excel/CSV de preços e estoque"
+          class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-zinc-900/70 hover:bg-zinc-800 border border-zinc-800 hover:border-zinc-700 text-xs font-medium text-zinc-400 hover:text-zinc-200 transition cursor-pointer">
+          <span id="sheetDot" class="w-1.5 h-1.5 rounded-full bg-zinc-600"></span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5" />
+          </svg>
+          <span class="hidden md:inline">Planilha</span>
+        </button>
+
         <!-- Botão Instalar App -->
-        <button onclick="installApp()" id="installAppBtn" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-xs font-bold text-brand-400 transition cursor-pointer" title="Instalar no celular">
+        <button onclick="installApp()" id="installAppBtn" class="flex items-center gap-1 px-2 py-1.5 rounded-lg bg-brand-500/15 hover:bg-brand-500/25 border border-brand-500/40 text-xs font-bold text-brand-400 transition cursor-pointer" title="Instalar no celular">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
@@ -74,7 +85,7 @@
         </button>
 
         <!-- Botão Configurar API Key -->
-        <button onclick="openApiModal()" id="apiKeyStatusBtn" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-300 transition cursor-pointer">
+        <button onclick="openApiModal()" id="apiKeyStatusBtn" class="flex items-center gap-1.5 px-2 py-1.5 rounded-lg bg-zinc-900 hover:bg-zinc-800 border border-zinc-700 text-xs font-medium text-zinc-300 transition cursor-pointer">
           <span id="apiDot" class="w-2 h-2 rounded-full bg-red-500"></span>
           <span class="hidden sm:inline">Chave API</span>
           <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -271,6 +282,46 @@
 
   </main>
 
+  <!-- Modal Importação de Planilha Excel / CSV da Loja -->
+  <div id="sheetModal" class="fixed inset-0 z-50 hidden">
+    <div onclick="closeSheetModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
+    <div class="fixed inset-0 flex items-center justify-center p-4 pointer-events-none">
+      <div class="w-full max-w-md bg-zinc-900 border border-zinc-700 rounded-2xl p-5 shadow-2xl pointer-events-auto space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-base font-bold text-white">Tabela de Preços (Excel / CSV)</h3>
+            <p class="text-[11px] text-zinc-400">Importe o arquivo da sua loja para cruzar códigos e valores</p>
+          </div>
+          <button onclick="closeSheetModal()" class="text-zinc-400 hover:text-white cursor-pointer">✕</button>
+        </div>
+
+        <div class="bg-zinc-950 border border-zinc-800 rounded-xl p-3 space-y-1.5 text-xs text-zinc-300">
+          <p class="font-semibold text-white">Como o leitor inteligente funciona:</p>
+          <ul class="list-disc pl-4 space-y-1 text-zinc-400 text-[11px]">
+            <li>Aceita arquivos <strong class="text-zinc-200">.xlsx, .xls ou .csv</strong> mesmo sem formatação padrão.</li>
+            <li>Se uma célula tiver <strong class="text-zinc-200">vários códigos juntos</strong> (ex.: <span class="font-mono text-brand-400">3144 / MB1122 / NBJ1002</span>) ligados ao mesmo valor, todos são mapeados individualmente.</li>
+            <li>Os dados ficam salvos apenas no seu aparelho/navegador.</li>
+          </ul>
+        </div>
+
+        <div id="sheetCurrentInfo" class="bg-zinc-950/70 border border-zinc-800 rounded-xl px-3 py-2.5 text-xs text-zinc-400">
+          Nenhuma planilha carregada no momento.
+        </div>
+
+        <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" onchange="handleExcelUpload(event)" class="hidden" />
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+          <button type="button" id="clearSheetBtn" onclick="clearImportedSheet()" class="hidden px-3 py-2 rounded-xl bg-zinc-800 hover:bg-red-950 text-zinc-300 hover:text-red-300 text-xs font-semibold transition cursor-pointer">
+            Remover Tabela
+          </button>
+          <button type="button" onclick="document.getElementById('excelFileInput').click()" class="ml-auto px-4 py-2 rounded-xl bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold transition cursor-pointer">
+            Selecionar Arquivo Excel / CSV
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal de Configuração da Chave API -->
   <div id="apiModal" class="fixed inset-0 z-50 hidden">
     <div onclick="closeApiModal()" class="fixed inset-0 bg-black/80 backdrop-blur-sm"></div>
@@ -386,6 +437,222 @@
     }
 
     // =========================================================================
+    // LEITOR DE PLANILHAS EXCEL / CSV (CÓDIGOS MÚLTIPLOS -> PREÇO E ESTOQUE)
+    // =========================================================================
+    let priceCatalog = JSON.parse(localStorage.getItem('j_auto_price_catalog') || '{}');
+    let sheetMeta = JSON.parse(localStorage.getItem('j_auto_sheet_meta') || 'null');
+
+    updateSheetUI();
+
+    function normalizeCode(str) {
+      return String(str || '')
+        .toUpperCase()
+        .replace(/[^A-Z0-9]/g, '')
+        .trim();
+    }
+
+    function openSheetModal() {
+      updateSheetUI();
+      document.getElementById('sheetModal').classList.remove('hidden');
+    }
+
+    function closeSheetModal() {
+      document.getElementById('sheetModal').classList.add('hidden');
+    }
+
+    function updateSheetUI() {
+      const dot = document.getElementById('sheetDot');
+      const infoBox = document.getElementById('sheetCurrentInfo');
+      const clearBtn = document.getElementById('clearSheetBtn');
+      const count = Object.keys(priceCatalog).length;
+
+      if (count > 0 && sheetMeta) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400';
+        infoBox.innerHTML = `<span class="text-emerald-400 font-semibold">✓ Planilha ativa:</span> ${escapeHtml(sheetMeta.fileName)}<br><span class="text-[11px] text-zinc-400">${count} códigos mapeados • Atualizada em ${escapeHtml(sheetMeta.updatedAt)}</span>`;
+        clearBtn.classList.remove('hidden');
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-zinc-600';
+        infoBox.textContent = 'Nenhuma planilha carregada no momento.';
+        clearBtn.classList.add('hidden');
+      }
+    }
+
+    function parseBrazilianPrice(val) {
+      if (typeof val === 'number' && !isNaN(val) && val > 0) return val;
+      const str = String(val || '').trim();
+      if (!str) return null;
+      // Aceita formatos como "R$ 45,90", "45,90", "1.250,00" ou "45.90"
+      const match = str.match(/(?:R\$\s*)?(\d{1,3}(?:\.\d{3})*,\d{2}|\d+,\d{2}|\d+\.\d{2})/i);
+      if (!match) return null;
+      let numStr = match[1];
+      if (numStr.includes(',') && numStr.includes('.')) {
+        numStr = numStr.replace(/\./g, '').replace(',', '.');
+      } else if (numStr.includes(',')) {
+        numStr = numStr.replace(',', '.');
+      }
+      const parsed = parseFloat(numStr);
+      return !isNaN(parsed) && parsed > 0 ? parsed : null;
+    }
+
+    function handleExcelUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      if (typeof XLSX === 'undefined') {
+        showToast('Biblioteca de Excel ainda carregando. Tente novamente.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const newMap = {};
+
+          workbook.SheetNames.forEach(sheetName => {
+            const sheet = workbook.Sheets[sheetName];
+            const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+            if (!rows || rows.length === 0) return;
+
+            // Detecta colunas por cabeçalho se existirem
+            let codeColIdx = -1;
+            let priceColIdx = -1;
+            let stockColIdx = -1;
+            let descColIdx = -1;
+
+            const headerRow = rows[0].map(c => String(c || '').toLowerCase());
+            headerRow.forEach((h, idx) => {
+              if (codeColIdx === -1 && /(cod|cód|ref|sku|fabricante|similar|original)/.test(h)) codeColIdx = idx;
+              if (priceColIdx === -1 && /(preco|preço|valor|venda|vlr|r\$)/.test(h)) priceColIdx = idx;
+              if (stockColIdx === -1 && /(estoque|qtd|quant|saldo)/.test(h)) stockColIdx = idx;
+              if (descColIdx === -1 && /(desc|nome|peca|peça|produto|aplic)/.test(h)) descColIdx = idx;
+            });
+
+            const startRow = (codeColIdx !== -1 || priceColIdx !== -1) ? 1 : 0;
+
+            for (let r = startRow; r < rows.length; r++) {
+              const row = rows[r];
+              if (!row || row.every(cell => String(cell).trim() === '')) continue;
+
+              // 1. Descobre o preço da linha
+              let price = null;
+              if (priceColIdx !== -1) {
+                price = parseBrazilianPrice(row[priceColIdx]);
+              }
+              if (price === null) {
+                for (let c = row.length - 1; c >= 0; c--) {
+                  if (c === codeColIdx || c === stockColIdx) continue;
+                  const p = parseBrazilianPrice(row[c]);
+                  if (p !== null) {
+                    price = p;
+                    break;
+                  }
+                }
+              }
+              if (price === null) continue;
+
+              // 2. Descobre estoque opcional
+              let stock = null;
+              if (stockColIdx !== -1 && row[stockColIdx] !== '') {
+                const st = parseInt(String(row[stockColIdx]).replace(/[^\d-]/g, ''), 10);
+                if (!isNaN(st)) stock = st;
+              }
+
+              // 3. Descobre descrição opcional
+              const desc = descColIdx !== -1 ? String(row[descColIdx] || '').trim() : '';
+
+              // 4. Extrai TODOS os códigos vinculados na linha (inclusive múltiplos códigos na mesma célula)
+              const candidateCells = codeColIdx !== -1
+                ? [row[codeColIdx]]
+                : row.filter((_, idx) => idx !== priceColIdx && idx !== stockColIdx && idx !== descColIdx);
+
+              candidateCells.forEach(cellVal => {
+                const rawCell = String(cellVal || '').trim();
+                if (!rawCell) return;
+
+                // Divide múltiplos códigos separados por /, ;, |, vírgula, quebra de linha ou espaços
+                const tokens = rawCell
+                  .split(/[\n\r;,|/\\]+|\s{2,}|\s+-\s+/)
+                  .flatMap(part => part.split(/\s+/))
+                  .map(t => t.trim())
+                  .filter(t => t.length >= 3 && t.length <= 24);
+
+                tokens.forEach(token => {
+                  // Ignora palavras comuns sem números se houver muitas
+                  if (!/\d/.test(token) && token.length < 5) return;
+                  const norm = normalizeCode(token);
+                  if (norm.length >= 3) {
+                    newMap[norm] = {
+                      price,
+                      stock,
+                      desc,
+                      rawCode: token
+                    };
+                  }
+                });
+              });
+            }
+          });
+
+          const totalMapped = Object.keys(newMap).length;
+          if (totalMapped === 0) {
+            showToast('Não encontrei códigos com preço válido nessa planilha.');
+            return;
+          }
+
+          priceCatalog = newMap;
+          sheetMeta = {
+            fileName: file.name,
+            updatedAt: new Date().toLocaleDateString('pt-BR')
+          };
+
+          localStorage.setItem('j_auto_price_catalog', JSON.stringify(priceCatalog));
+          localStorage.setItem('j_auto_sheet_meta', JSON.stringify(sheetMeta));
+
+          updateSheetUI();
+          closeSheetModal();
+          if (currentParts.length > 0) renderPartsCards();
+          showToast(`${totalMapped} códigos importados da planilha!`);
+        } catch (err) {
+          showToast('Erro ao ler a planilha. Verifique o formato.');
+        } finally {
+          event.target.value = '';
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function clearImportedSheet() {
+      priceCatalog = {};
+      sheetMeta = null;
+      localStorage.removeItem('j_auto_price_catalog');
+      localStorage.removeItem('j_auto_sheet_meta');
+      updateSheetUI();
+      if (currentParts.length > 0) renderPartsCards();
+      showToast('Tabela removida.');
+    }
+
+    function findCatalogMatchForPart(part) {
+      if (!priceCatalog || Object.keys(priceCatalog).length === 0) return null;
+      for (const c of (part.codes || [])) {
+        const norm = normalizeCode(c.code);
+        if (norm && priceCatalog[norm]) {
+          return {
+            ...priceCatalog[norm],
+            matchedBrand: c.brand,
+            matchedCode: c.code
+          };
+        }
+      }
+      return null;
+    }
+
+    function formatBRL(value) {
+      return Number(value).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    // =========================================================================
     // CONFIGURAÇÃO DA API, CÂMERA E LÓGICA DO CATÁLOGO
     // =========================================================================
     const CHAVE_API_FIXA = ""; 
@@ -443,7 +710,6 @@
       reader.onload = function(ev) {
         const img = new Image();
         img.onload = function() {
-          // Redimensiona para no máximo 1024px para envio rápido na API
           const maxDim = 1024;
           let width = img.width;
           let height = img.height;
@@ -542,7 +808,7 @@
 
       const cacheKey = hasPhoto
         ? null
-        : 'j_auto_cache_v6_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
+        : 'j_auto_cache_v7_' + JSON.stringify({ brand, model, year, engine, part }).toLowerCase();
 
       if (cacheKey) {
         const cachedData = localStorage.getItem(cacheKey);
@@ -565,7 +831,7 @@
       const apiKey = getApiKey();
       const cacheKey = lastQueryPayload.photoBase64
         ? null
-        : 'j_auto_cache_v6_' + JSON.stringify({
+        : 'j_auto_cache_v7_' + JSON.stringify({
             brand: lastQueryPayload.brand,
             model: lastQueryPayload.model,
             year: lastQueryPayload.year,
@@ -766,20 +1032,42 @@ Sua missão:
       }
 
       grid.innerHTML = filtered.map((part) => {
-        const codesHtml = part.codes.map(c => `
-          <div class="flex items-center justify-between bg-zinc-950 border border-zinc-800/90 rounded-lg px-2.5 py-1.5">
-            <div class="min-w-0 pr-2">
-              <span class="block text-[10px] font-bold uppercase text-zinc-400">${escapeHtml(c.brand)}</span>
-              <span class="font-mono text-xs sm:text-sm font-bold text-brand-400 select-all">${escapeHtml(c.code)}</span>
+        const storeMatch = findCatalogMatchForPart(part);
+
+        const priceBannerHtml = storeMatch ? `
+          <div class="mt-2 bg-emerald-950/40 border border-emerald-700/50 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+            <div>
+              <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">
+                Valor na Planilha (${escapeHtml(storeMatch.matchedBrand)} ${escapeHtml(storeMatch.matchedCode)})
+              </span>
+              <span class="text-sm font-extrabold text-white">${formatBRL(storeMatch.price)}</span>
             </div>
-            <button onclick="copyText('${escapeHtml(c.code)}', '${escapeHtml(c.brand)}')"
-              class="shrink-0 p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700/70 transition cursor-pointer" title="Copiar código">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-              </svg>
-            </button>
+            ${storeMatch.stock !== null ? `
+              <span class="px-2 py-0.5 rounded-lg text-[11px] font-bold ${storeMatch.stock > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}">
+                Estoque: ${storeMatch.stock}
+              </span>
+            ` : ''}
           </div>
-        `).join('');
+        ` : '';
+
+        const codesHtml = part.codes.map(c => {
+          const directCodeMatch = priceCatalog[normalizeCode(c.code)];
+          return `
+            <div class="flex items-center justify-between bg-zinc-950 border ${directCodeMatch ? 'border-emerald-700/60' : 'border-zinc-800/90'} rounded-lg px-2.5 py-1.5">
+              <div class="min-w-0 pr-2">
+                <span class="block text-[10px] font-bold uppercase text-zinc-400">${escapeHtml(c.brand)}</span>
+                <span class="font-mono text-xs sm:text-sm font-bold text-brand-400 select-all">${escapeHtml(c.code)}</span>
+                ${directCodeMatch ? `<span class="block text-[11px] font-bold text-emerald-400">${formatBRL(directCodeMatch.price)}</span>` : ''}
+              </div>
+              <button onclick="copyText('${escapeHtml(c.code)}', '${escapeHtml(c.brand)}')"
+                class="shrink-0 p-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-zinc-300 hover:text-white border border-zinc-700/70 transition cursor-pointer" title="Copiar código">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                </svg>
+              </button>
+            </div>
+          `;
+        }).join('');
 
         const safePartJson = encodeURIComponent(JSON.stringify(part));
 
@@ -797,6 +1085,8 @@ Sua missão:
               </div>
               <h4 class="text-sm sm:text-base font-bold text-white mt-2 leading-snug">${escapeHtml(part.name)}</h4>
               <p class="text-xs text-zinc-400 mt-0.5">${escapeHtml(part.application)}</p>
+
+              ${priceBannerHtml}
 
               <div class="mt-2 bg-zinc-950/80 border border-zinc-800/80 rounded-xl px-2.5 py-2">
                 <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-400">Carros / Veículos Compatíveis</span>
@@ -828,11 +1118,13 @@ Sua missão:
     function addToQuote(encodedPart) {
       const part = JSON.parse(decodeURIComponent(encodedPart));
       const vehicle = document.getElementById('vehicleTitle').textContent;
+      const storeMatch = findCatalogMatchForPart(part);
       quoteList.push({
         id: Date.now() + Math.random(),
         vehicle,
         name: part.name,
-        codes: part.codes.map(c => `${c.brand}: ${c.code}`).join(' | ')
+        codes: part.codes.map(c => `${c.brand}: ${c.code}`).join(' | '),
+        priceText: storeMatch ? formatBRL(storeMatch.price) : ''
       });
       saveQuote();
       showToast('Adicionado à lista!');
@@ -881,6 +1173,7 @@ Sua missão:
           <div>
             <span class="text-[10px] font-bold uppercase text-brand-400">${escapeHtml(item.vehicle)}</span>
             <h5 class="text-sm font-bold text-white">${escapeHtml(item.name)}</h5>
+            ${item.priceText ? `<p class="text-xs font-bold text-emerald-400 mt-0.5">${escapeHtml(item.priceText)}</p>` : ''}
             <p class="text-xs font-mono text-zinc-400 mt-1">${escapeHtml(item.codes)}</p>
           </div>
           <button onclick="removeFromQuote(${item.id})" class="text-zinc-500 hover:text-red-400 p-1 cursor-pointer">✕</button>
@@ -891,7 +1184,7 @@ Sua missão:
     function copyQuoteList() {
       if (quoteList.length === 0) return;
       const lines = quoteList.map((item, i) =>
-        `${i + 1}. *${item.name}* (${item.vehicle})\n   Ref: ${item.codes}`
+        `${i + 1}. *${item.name}* (${item.vehicle})${item.priceText ? ` - *${item.priceText}*` : ''}\n   Ref: ${item.codes}`
       );
       const text = `🔧 *Orçamento - J auto pesquisa*\n\n${lines.join('\n\n')}`;
       navigator.clipboard.writeText(text);
